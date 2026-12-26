@@ -1,0 +1,380 @@
+{
+  "schema": "creditdiff/2",
+  "engine": "creditdiff-core 2.1.0",
+  "run_id": "cd-39e3942ae777",
+  "previous_run_id": null,
+  "status": "ISSUES",
+  "status_reasons": [],
+  "redacted": true,
+  "scope": {
+    "network": "testnet",
+    "vault": "CCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG7UIP",
+    "sac": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+    "ledger_start": 6434098,
+    "ledger_end": 6434108,
+    "cutoff": "2026-12-25T11:23:19Z",
+    "sla_seconds": 900,
+    "rpc_url": null
+  },
+  "coverage": {
+    "read": "live",
+    "complete": true,
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "ledgers": "6434098–6434108",
+    "missing": [],
+    "decode_errors": [],
+    "pages": 1,
+    "deposits": 5,
+    "skipped": {
+      "other_destination": 0,
+      "other_kind": 0,
+      "failed_tx": 0
+    }
+  },
+  "inputs": {
+    "snapshot_sha256": "245a4d8fbda927ff214810f2fbca8023094812949feeeddc83c78c65aefe5f4b",
+    "registry": {
+      "file": "assignments.csv",
+      "bytes": 555,
+      "sha256": "08c9d5d87f2ec79d10e8cd85f5047b54109e3be305a52e9fe5abd3330bac385e",
+      "rows": 5,
+      "rejected": [],
+      "ignored": 0
+    },
+    "journal": {
+      "file": "credits_equal_swap.csv",
+      "bytes": 789,
+      "sha256": "a41c61afb287c7189d05a550808cc35b9092b531f02eb75a99a6d5009746a6a0",
+      "rows": 5,
+      "posted": 5,
+      "excluded": [],
+      "rejected": []
+    }
+  },
+  "summary": {
+    "deposits": 5,
+    "matched": 3,
+    "attention": 2,
+    "affected_raw": "4000000000",
+    "amount_mismatch_raw": "0",
+    "duplicate_excess_raw": "0"
+  },
+  "counts": {
+    "UNVERIFIED": 0,
+    "OUT_OF_SCOPE": 0,
+    "AMBIGUOUS_REF": 0,
+    "UNMAPPED": 0,
+    "CONFLICT": 0,
+    "DUPLICATE": 0,
+    "PENDING": 0,
+    "MISSING": 0,
+    "WRONG_CUSTOMER": 2,
+    "WRONG_ASSET": 0,
+    "WRONG_AMOUNT": 0,
+    "MATCH": 3,
+    "ORPHAN_CREDIT": 0
+  },
+  "totals": [
+    {
+      "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+      "chain": "13000000000",
+      "posted": "13000000000"
+    }
+  ],
+  "customer_delta": [
+    {
+      "customer_ref": "P001",
+      "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+      "entitled": "2000000000",
+      "posted": "2000000000",
+      "delta": "0"
+    },
+    {
+      "customer_ref": "P002",
+      "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+      "entitled": "2000000000",
+      "posted": "2000000000",
+      "delta": "0"
+    },
+    {
+      "customer_ref": "P003",
+      "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+      "entitled": "5000000000",
+      "posted": "5000000000",
+      "delta": "0"
+    },
+    {
+      "customer_ref": "P004",
+      "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+      "entitled": "2000000000",
+      "posted": "2000000000",
+      "delta": "0"
+    },
+    {
+      "customer_ref": "P005",
+      "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+      "entitled": "2000000000",
+      "posted": "2000000000",
+      "delta": "0"
+    }
+  ],
+  "delta_partial": false,
+  "findings": [
+    {
+      "ref": "0027634274849148928-0000000000",
+      "code": "WRONG_CUSTOMER",
+      "flags": [],
+      "event": {
+        "event_id": "0027634274849148928-0000000000",
+        "tx_hash": "1c147ba5e51efb085ac14f3935322810c126bab475c1e69275171087a4a044d1",
+        "ledger": 6434106,
+        "closed_at": "2026-12-25T10:23:09Z",
+        "kind": "transfer",
+        "mux_id": "1004",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      },
+      "expected": {
+        "customer_ref": "P001",
+        "revision": "R7",
+        "line": 5
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "J004",
+          "line": 5,
+          "customer_ref": "P002",
+          "asset_id": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+          "amount_raw": "2000000000",
+          "booked_at": "2026-12-25T10:28:09Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Registry R7 line 5 assigns mux 1004 to the expected owner at ledger 6434106; row J004 credited a different customer."
+      ]
+    },
+    {
+      "ref": "0027634279144095744-0000000000",
+      "code": "WRONG_CUSTOMER",
+      "flags": [],
+      "event": {
+        "event_id": "0027634279144095744-0000000000",
+        "tx_hash": "98f771f84994dd298c714fcfa858cad7b41f091f9f45e83f131a90d5629216bb",
+        "ledger": 6434107,
+        "closed_at": "2026-12-25T10:23:14Z",
+        "kind": "transfer",
+        "mux_id": "1005",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      },
+      "expected": {
+        "customer_ref": "P002",
+        "revision": "R7",
+        "line": 6
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "J005",
+          "line": 6,
+          "customer_ref": "P001",
+          "asset_id": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+          "amount_raw": "2000000000",
+          "booked_at": "2026-12-25T10:28:14Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Registry R7 line 6 assigns mux 1005 to the expected owner at ledger 6434107; row J005 credited a different customer."
+      ]
+    },
+    {
+      "ref": "0027634261964230656-0000000000",
+      "code": "MATCH",
+      "flags": [],
+      "event": {
+        "event_id": "0027634261964230656-0000000000",
+        "tx_hash": "484428010beacabe3f482be389f5adc7423363748eaefc4bbac4d216f2e0d052",
+        "ledger": 6434103,
+        "closed_at": "2026-12-25T10:22:54Z",
+        "kind": "transfer",
+        "mux_id": "1001",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "5000000000"
+      },
+      "expected": {
+        "customer_ref": "P003",
+        "revision": "R7",
+        "line": 2
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "J001",
+          "line": 2,
+          "customer_ref": "P003",
+          "asset_id": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+          "amount_raw": "5000000000",
+          "booked_at": "2026-12-25T10:27:54Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Row J001 matches the owner in registry R7 line 2, the asset and the amount."
+      ]
+    },
+    {
+      "ref": "0027634266259161088-0000000000",
+      "code": "MATCH",
+      "flags": [],
+      "event": {
+        "event_id": "0027634266259161088-0000000000",
+        "tx_hash": "3905ea0ebdc1bc17f4a2659e5a40919bbbad20bacfb2b9e2591debe5cdd7827e",
+        "ledger": 6434104,
+        "closed_at": "2026-12-25T10:22:59Z",
+        "kind": "transfer",
+        "mux_id": "1002",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      },
+      "expected": {
+        "customer_ref": "P004",
+        "revision": "R7",
+        "line": 3
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "J002",
+          "line": 3,
+          "customer_ref": "P004",
+          "asset_id": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+          "amount_raw": "2000000000",
+          "booked_at": "2026-12-25T10:27:59Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Row J002 matches the owner in registry R7 line 3, the asset and the amount."
+      ]
+    },
+    {
+      "ref": "0027634270554161152-0000000000",
+      "code": "MATCH",
+      "flags": [],
+      "event": {
+        "event_id": "0027634270554161152-0000000000",
+        "tx_hash": "01e71af7e271c51a816f38309abac4e77cee84a299a957f6e683d58a3bcdce59",
+        "ledger": 6434105,
+        "closed_at": "2026-12-25T10:23:04Z",
+        "kind": "transfer",
+        "mux_id": "1003",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      },
+      "expected": {
+        "customer_ref": "P005",
+        "revision": "R7",
+        "line": 4
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "J003",
+          "line": 4,
+          "customer_ref": "P005",
+          "asset_id": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+          "amount_raw": "2000000000",
+          "booked_at": "2026-12-25T10:28:04Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Row J003 matches the owner in registry R7 line 4, the asset and the amount."
+      ]
+    }
+  ],
+  "changes": null,
+  "snapshot": {
+    "source": "rpc",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "network": "testnet",
+    "vault": "CCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG7UIP",
+    "sac": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+    "ledger_start": 6434098,
+    "ledger_end": 6434108,
+    "complete": true,
+    "missing": [],
+    "decode_errors": [],
+    "pages": 1,
+    "skipped": {
+      "other_destination": 0,
+      "other_kind": 0,
+      "failed_tx": 0
+    },
+    "deposits": [
+      {
+        "event_id": "0027634261964230656-0000000000",
+        "tx_hash": "484428010beacabe3f482be389f5adc7423363748eaefc4bbac4d216f2e0d052",
+        "ledger": 6434103,
+        "closed_at": "2026-12-25T10:22:54Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "1001",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "5000000000"
+      },
+      {
+        "event_id": "0027634266259161088-0000000000",
+        "tx_hash": "3905ea0ebdc1bc17f4a2659e5a40919bbbad20bacfb2b9e2591debe5cdd7827e",
+        "ledger": 6434104,
+        "closed_at": "2026-12-25T10:22:59Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "1002",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      },
+      {
+        "event_id": "0027634270554161152-0000000000",
+        "tx_hash": "01e71af7e271c51a816f38309abac4e77cee84a299a957f6e683d58a3bcdce59",
+        "ledger": 6434105,
+        "closed_at": "2026-12-25T10:23:04Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "1003",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      },
+      {
+        "event_id": "0027634274849148928-0000000000",
+        "tx_hash": "1c147ba5e51efb085ac14f3935322810c126bab475c1e69275171087a4a044d1",
+        "ledger": 6434106,
+        "closed_at": "2026-12-25T10:23:09Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "1004",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      },
+      {
+        "event_id": "0027634279144095744-0000000000",
+        "tx_hash": "98f771f84994dd298c714fcfa858cad7b41f091f9f45e83f131a90d5629216bb",
+        "ledger": 6434107,
+        "closed_at": "2026-12-25T10:23:14Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "1005",
+        "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+        "amount_raw": "2000000000"
+      }
+    ]
+  }
+}

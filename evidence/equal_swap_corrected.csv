@@ -1,0 +1,6 @@
+ref,code,flags,tx_hash,ledger,mux_id,amount_raw,expected,actual,rows,reasons
+0027634261964230656-0000000000,MATCH,,484428010beacabe3f482be389f5adc7423363748eaefc4bbac4d216f2e0d052,6434103,1001,5000000000,P001,P001,J001,"Row J001 matches the owner in registry R7 line 2, the asset and the amount."
+0027634266259161088-0000000000,MATCH,,3905ea0ebdc1bc17f4a2659e5a40919bbbad20bacfb2b9e2591debe5cdd7827e,6434104,1002,2000000000,P002,P002,J002,"Row J002 matches the owner in registry R7 line 3, the asset and the amount."
+0027634270554161152-0000000000,MATCH,,01e71af7e271c51a816f38309abac4e77cee84a299a957f6e683d58a3bcdce59,6434105,1003,2000000000,P003,P003,J003,"Row J003 matches the owner in registry R7 line 4, the asset and the amount."
+0027634274849148928-0000000000,MATCH,,1c147ba5e51efb085ac14f3935322810c126bab475c1e69275171087a4a044d1,6434106,1004,2000000000,P004,P004,J004,"Row J004 matches the owner in registry R7 line 5, the asset and the amount."
+0027634279144095744-0000000000,MATCH,,98f771f84994dd298c714fcfa858cad7b41f091f9f45e83f131a90d5629216bb,6434107,1005,2000000000,P005,P005,J005,"Row J005 matches the owner in registry R7 line 6, the asset and the amount."

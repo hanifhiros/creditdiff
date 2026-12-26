@@ -1,0 +1,40 @@
+{
+  "name": "creditdiff",
+  "version": "2.2.0",
+  "description": "Deposit attribution audit for muxed (W\u2026) Stellar transfers: chain events, an owner registry and the credit journal, checked row by row",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "creditdiff": "src/cli/audit.mjs"
+  },
+  "exports": {
+    ".": "./src/core/index.js",
+    "./reader": "./src/reader/rpc.js"
+  },
+  "scripts": {
+    "start": "node scripts/build.mjs --serve",
+    "demo": "node scripts/build.mjs --serve",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "audit": "node src/cli/audit.mjs",
+    "verify:testnet": "node src/cli/audit.mjs --scope fixtures/scope_testnet.json --registry fixtures/assignments.csv --journal fixtures/credits_correct.csv --out creditdiff-report.json",
+    "fixtures": "node fixtures/make_fixtures.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p .",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "seed:testnet": "node scripts/seed-testnet.mjs",
+    "deploy": "npm run build && npx wrangler@4 deploy",
+    "benchmark": "node scripts/benchmark.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "typescript": "^5.9.3"
+  }
+}

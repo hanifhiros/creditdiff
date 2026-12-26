@@ -1,0 +1,6 @@
+ref,code,flags,tx_hash,ledger,mux_id,amount_raw,expected,actual,rows,reasons
+0027634304913797120-0000000000,OUT_OF_SCOPE,,4f517b6a2ce755f9d212eedb3f2dc5bee8e0bbc7c02f8a75eca0b05866040445,6434113,,100000000,,,,"Deposit arrived without a muxed id or memo ID, so no customer can be derived from the chain; attribute it manually."
+0027634292028882944-0000000000,WRONG_CUSTOMER,,2deaea5ad72dce519e496d9459f11279afaa14c4115f62644c797ec88ad7800a,6434110,2002,400000000,P001,P002,X002,Registry memo-table-v3 line 3 assigns mux 2002 to the expected owner at ledger 6434110; row X002 credited a different customer.
+0027634296323915776-0000000000,WRONG_CUSTOMER,,a80d31940275582b97e0fcee1db5beeff851e6438406ff70dd7b38235e33ddab,6434111,2003,400000000,P002,P001,X003,Registry memo-table-v3 line 4 assigns mux 2003 to the expected owner at ledger 6434111; row X003 credited a different customer.
+0027634287733936128-0000000000,MATCH,,d52e5fcdb2500a0e6da29af7f077437f6c80cbc2de903fc92b2ccd74a9bf152e,6434109,2001,250000000,P003,P003,X001,"Row X001 matches the owner in registry memo-table-v3 line 2, the asset and the amount."
+0027634300618833920-0000000000,MATCH,,2956614adadf24f00f2a98567b901e2f958fdd3ce9969755724bcd6053a49649,6434112,2004,150000000,P004,P004,X004,"Row X004 matches the owner in registry memo-table-v3 line 5, the asset and the amount."

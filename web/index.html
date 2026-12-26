@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreditDiff — deposit attribution audit for Stellar</title>
+<meta name="description" content="Checks that every muxed (W…) deposit on Stellar was credited to the right customer: chain events, an independent owner registry and the operator's journal, compared row by row in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23312e81'/%3E%3Cpath d='M9 11h6a5 5 0 0 1 0 10H9zM19 16h5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#" aria-label="CreditDiff home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 11h6a5 5 0 0 1 0 10H9zM19 16h5"/></svg>
+      CreditDiff
+    </a>
+    <p class="topbar-note">Stellar · read-only</p>
+    <a class="topbar-link" href="https://github.com/hanifhiros/creditdiff">Source</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-label="CreditDiff overview">
+    <div class="intro-copy">
+      <p class="overline"><span class="signal-dot" aria-hidden="true"></span> Stellar deposit audit</p>
+      <h1>Every deposit.<br>The right customer.</h1>
+      <p>Find deposits credited to the wrong customer, even when the ledger balances.</p>
+      <div class="hero-actions">
+        <button class="button primary hero-button" id="quickDemo" type="button">Try the 30-second demo <span aria-hidden="true">→</span></button>
+        <a class="own-audit" href="#setupTitle" id="ownAudit">Run your own audit <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="hero-note">Read-only · No wallet connection · Files stay in this tab</p>
+    </div>
+    <aside class="demo card" aria-label="Example of a balanced ledger with attribution errors">
+      <div class="preview-head"><h2>Balanced ledger</h2><span class="status-clean sample-pill">✓ Totals match</span></div>
+      <div class="balance-pair">
+        <div><span>On-chain</span><strong>1,300 <small>CRED</small></strong></div>
+        <span class="equal-sign" aria-hidden="true">=</span>
+        <div><span>Journal</span><strong>1,300 <small>CRED</small></strong></div>
+      </div>
+      <div class="sample-table">
+        <div class="sample-row sample-label"><span>Deposit</span><span>Owner</span><span>Booked to</span></div>
+        <div class="sample-row"><strong>200 CRED</strong><span>Delta</span><span class="mismatch">Echo</span></div>
+        <div class="sample-row"><strong>200 CRED</strong><span>Echo</span><span class="mismatch">Delta</span></div>
+      </div>
+      <div class="sample-insight"><span class="sample-alert" aria-hidden="true">!</span><div><strong>2 miscredited deposits</strong><span>400 CRED attributed to the wrong owners.</span></div></div>
+      <p class="sample-caption">Real Stellar Testnet transfers · Synthetic registry and journal</p>
+    </aside>
+    <details class="scenario-details"><summary>Explore all 9 demo scenarios</summary><div class="demo-list" id="demoList"></div></details>
+  </section>
+
+  <div id="liveProgress" class="callout neutral" role="status" hidden><span>Connecting to Stellar...</span> <button type="button" id="cancelLive" class="button small ghost">Cancel live read</button></div>
+  <p id="globalError" class="global-error" role="alert" hidden></p>
+  <section id="results" class="results" hidden aria-live="polite"></section>
+  <details class="setup-panel" id="setupPanel">
+    <summary>Run your own audit <span class="muted">Use your scope, registry and journal</span></summary>
+  <section class="card setup" aria-labelledby="setupTitle">
+    <div class="card-head">
+      <h2 id="setupTitle">Audit inputs</h2>
+      <label class="button ghost small">
+        <input type="file" id="scopeFile" accept=".json,application/json" hidden>
+        Load scope.json
+      </label>
+    </div>
+
+    <form id="scopeForm" class="step" novalidate>
+      <h3><span class="step-n">1</span>Scope</h3>
+      <div class="fields">
+        <label class="field wide">
+          <span>Deposit address <small>vault contract C… (W… deposits) or hot wallet G… (memo IDs)</small></span>
+          <input name="vault" class="mono" autocomplete="off" spellcheck="false" required placeholder="C… or G…">
+        </label>
+        <label class="field wide">
+          <span>Asset contract (SAC) <small>token being deposited</small></span>
+          <input name="sac" class="mono" autocomplete="off" spellcheck="false" required placeholder="C…">
+        </label>
+        <label class="field">
+          <span>Network</span>
+          <select name="network"><option value="testnet">Testnet</option><option value="mainnet">Mainnet</option></select>
+        </label>
+        <label class="field">
+          <span>First ledger</span>
+          <input name="ledger_start" inputmode="numeric" class="mono" required>
+        </label>
+        <label class="field">
+          <span>Last ledger</span>
+          <input name="ledger_end" inputmode="numeric" class="mono" required>
+        </label>
+        <label class="field">
+          <span>Journal cutoff <small>UTC</small></span>
+          <input name="cutoff" class="mono" placeholder="2026-12-24T05:30:00Z">
+        </label>
+        <label class="field">
+          <span>Posting deadline <small>minutes</small></span>
+          <input name="sla_minutes" inputmode="numeric" class="mono" value="15">
+        </label>
+      </div>
+      <p class="source" id="sourceNote"></p>
+    </form>
+
+    <div class="step">
+      <h3><span class="step-n">2</span>Registry and journal</h3>
+      <div class="imports">
+        <div class="import" id="registryCard" data-kind="registry">
+          <div class="import-head">
+            <div>
+              <h4>Owner registry</h4>
+              <p class="muted">Who each mux id belongs to — exported by the system that issues addresses, not the ledger.</p>
+            </div>
+            <label class="button ghost small"><input type="file" accept=".csv,text/csv" hidden>Choose CSV</label>
+          </div>
+          <div class="import-body"></div>
+        </div>
+        <div class="import" id="journalCard" data-kind="journal">
+          <div class="import-head">
+            <div>
+              <h4>Credit journal</h4>
+              <p class="muted">What the operator booked. Only <code>posted</code> rows count as credits.</p>
+            </div>
+            <label class="button ghost small"><input type="file" accept=".csv,text/csv" hidden>Choose CSV</label>
+          </div>
+          <div class="import-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step run">
+      <h3><span class="step-n">3</span>Run</h3>
+      <div class="run-row">
+        <button class="button primary" id="runBtn" type="button">Run audit</button>
+        <div class="progress" id="progress" hidden>
+          <div class="bar"><span id="progressBar"></span></div>
+          <span id="progressText" class="muted"></span>
+          <button class="button ghost small" id="cancelBtn" type="button">Cancel</button>
+        </div>
+        <p class="error" id="runError" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+  </details>
+
+</main>
+
+<dialog id="detail" class="detail" aria-labelledby="detailTitle"></dialog>
+
+<footer class="wrap footer">
+  <p>Registry and journal files are parsed in this tab and never leave it. The only network traffic is the read-only Stellar RPC query for the scope’s ledger window.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

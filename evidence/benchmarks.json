@@ -1,0 +1,120 @@
+[
+  {
+    "deposits": 10000,
+    "seed": 42,
+    "ms": 705.2661,
+    "falsePositives": 0,
+    "correctlyClassified": 225,
+    "kinds": [
+      {
+        "kind": "swap",
+        "planted": 50,
+        "creditdiff": 50,
+        "perCustomer": 50,
+        "totals": "balanced"
+      },
+      {
+        "kind": "equal_swap",
+        "planted": 50,
+        "creditdiff": 50,
+        "perCustomer": 2,
+        "totals": "balanced"
+      },
+      {
+        "kind": "wrong_amount",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "lookalike_asset",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "duplicate",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "missing",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "orphan",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      }
+    ],
+    "status": "ISSUES"
+  },
+  {
+    "deposits": 49975,
+    "seed": 7,
+    "ms": 3469.5535,
+    "falsePositives": 0,
+    "correctlyClassified": 225,
+    "kinds": [
+      {
+        "kind": "swap",
+        "planted": 50,
+        "creditdiff": 50,
+        "perCustomer": 50,
+        "totals": "balanced"
+      },
+      {
+        "kind": "equal_swap",
+        "planted": 50,
+        "creditdiff": 50,
+        "perCustomer": 0,
+        "totals": "balanced"
+      },
+      {
+        "kind": "wrong_amount",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "lookalike_asset",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "duplicate",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "missing",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      },
+      {
+        "kind": "orphan",
+        "planted": 25,
+        "creditdiff": 25,
+        "perCustomer": 25,
+        "totals": "off"
+      }
+    ],
+    "status": "ISSUES"
+  }
+]

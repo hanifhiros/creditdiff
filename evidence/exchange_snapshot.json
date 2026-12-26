@@ -1,0 +1,360 @@
+{
+  "schema": "creditdiff/2",
+  "engine": "creditdiff-core 2.1.0",
+  "run_id": "cd-64abb6449919",
+  "previous_run_id": null,
+  "status": "ISSUES",
+  "status_reasons": [],
+  "redacted": true,
+  "scope": {
+    "network": "testnet",
+    "vault": "GDNDGUWGDCS5UBOLOG6UGOWJUFY642EB2S3OVGW7347CGT5USTSM6GWA",
+    "sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "ledger_start": 6434108,
+    "ledger_end": 6434113,
+    "cutoff": "2026-12-25T11:23:44Z",
+    "sla_seconds": 900,
+    "rpc_url": null
+  },
+  "coverage": {
+    "read": "snapshot",
+    "complete": true,
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "ledgers": "6434108–6434113",
+    "missing": [],
+    "decode_errors": [],
+    "pages": 1,
+    "deposits": 5,
+    "skipped": {
+      "other_destination": 0,
+      "other_kind": 0,
+      "failed_tx": 0
+    }
+  },
+  "inputs": {
+    "snapshot_sha256": "bfdccc4fa9127b0a24d774f31c3b2cb74d56c20e1a964fad3a3871595cd06500",
+    "registry": {
+      "file": "exchange_registry.csv",
+      "bytes": 495,
+      "sha256": "2ad875d794c1bef71e9a7a1c3eeb8c55c2c2352dfb931b153425b4785d29c889",
+      "rows": 4,
+      "rejected": [],
+      "ignored": 0
+    },
+    "journal": {
+      "file": "exchange_journal.csv",
+      "bytes": 560,
+      "sha256": "30072e9b7a1de09146575d4cc47cb308f9c1bea206c725ce61bd45f1427ab028",
+      "rows": 4,
+      "posted": 4,
+      "excluded": [],
+      "rejected": []
+    }
+  },
+  "summary": {
+    "deposits": 5,
+    "matched": 2,
+    "attention": 3,
+    "affected_raw": "800000000",
+    "amount_mismatch_raw": "0",
+    "duplicate_excess_raw": "0"
+  },
+  "counts": {
+    "UNVERIFIED": 0,
+    "OUT_OF_SCOPE": 1,
+    "AMBIGUOUS_REF": 0,
+    "UNMAPPED": 0,
+    "CONFLICT": 0,
+    "DUPLICATE": 0,
+    "PENDING": 0,
+    "MISSING": 0,
+    "WRONG_CUSTOMER": 2,
+    "WRONG_ASSET": 0,
+    "WRONG_AMOUNT": 0,
+    "MATCH": 2,
+    "ORPHAN_CREDIT": 0
+  },
+  "totals": [
+    {
+      "asset": "native",
+      "chain": "1300000000",
+      "posted": "1200000000"
+    }
+  ],
+  "customer_delta": [
+    {
+      "customer_ref": "P001",
+      "asset": "native",
+      "entitled": "400000000",
+      "posted": "400000000",
+      "delta": "0"
+    },
+    {
+      "customer_ref": "P002",
+      "asset": "native",
+      "entitled": "400000000",
+      "posted": "400000000",
+      "delta": "0"
+    },
+    {
+      "customer_ref": "P003",
+      "asset": "native",
+      "entitled": "250000000",
+      "posted": "250000000",
+      "delta": "0"
+    },
+    {
+      "customer_ref": "P004",
+      "asset": "native",
+      "entitled": "150000000",
+      "posted": "150000000",
+      "delta": "0"
+    }
+  ],
+  "delta_partial": true,
+  "findings": [
+    {
+      "ref": "0027634304913797120-0000000000",
+      "code": "OUT_OF_SCOPE",
+      "flags": [],
+      "event": {
+        "event_id": "0027634304913797120-0000000000",
+        "tx_hash": "4f517b6a2ce755f9d212eedb3f2dc5bee8e0bbc7c02f8a75eca0b05866040445",
+        "ledger": 6434113,
+        "closed_at": "2026-12-25T10:23:44Z",
+        "kind": "transfer",
+        "mux_id": null,
+        "asset": "native",
+        "amount_raw": "100000000"
+      },
+      "expected": null,
+      "conflicting": [],
+      "actual": [],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Deposit arrived without a muxed id or memo ID, so no customer can be derived from the chain; attribute it manually."
+      ]
+    },
+    {
+      "ref": "0027634292028882944-0000000000",
+      "code": "WRONG_CUSTOMER",
+      "flags": [],
+      "event": {
+        "event_id": "0027634292028882944-0000000000",
+        "tx_hash": "2deaea5ad72dce519e496d9459f11279afaa14c4115f62644c797ec88ad7800a",
+        "ledger": 6434110,
+        "closed_at": "2026-12-25T10:23:29Z",
+        "kind": "transfer",
+        "mux_id": "2002",
+        "asset": "native",
+        "amount_raw": "400000000"
+      },
+      "expected": {
+        "customer_ref": "P001",
+        "revision": "memo-table-v3",
+        "line": 3
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "X002",
+          "line": 3,
+          "customer_ref": "P002",
+          "asset_id": "XLM",
+          "amount_raw": "400000000",
+          "booked_at": "2026-12-25T10:28:29Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Registry memo-table-v3 line 3 assigns mux 2002 to the expected owner at ledger 6434110; row X002 credited a different customer."
+      ]
+    },
+    {
+      "ref": "0027634296323915776-0000000000",
+      "code": "WRONG_CUSTOMER",
+      "flags": [],
+      "event": {
+        "event_id": "0027634296323915776-0000000000",
+        "tx_hash": "a80d31940275582b97e0fcee1db5beeff851e6438406ff70dd7b38235e33ddab",
+        "ledger": 6434111,
+        "closed_at": "2026-12-25T10:23:34Z",
+        "kind": "transfer",
+        "mux_id": "2003",
+        "asset": "native",
+        "amount_raw": "400000000"
+      },
+      "expected": {
+        "customer_ref": "P002",
+        "revision": "memo-table-v3",
+        "line": 4
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "X003",
+          "line": 4,
+          "customer_ref": "P001",
+          "asset_id": "XLM",
+          "amount_raw": "400000000",
+          "booked_at": "2026-12-25T10:28:34Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Registry memo-table-v3 line 4 assigns mux 2003 to the expected owner at ledger 6434111; row X003 credited a different customer."
+      ]
+    },
+    {
+      "ref": "0027634287733936128-0000000000",
+      "code": "MATCH",
+      "flags": [],
+      "event": {
+        "event_id": "0027634287733936128-0000000000",
+        "tx_hash": "d52e5fcdb2500a0e6da29af7f077437f6c80cbc2de903fc92b2ccd74a9bf152e",
+        "ledger": 6434109,
+        "closed_at": "2026-12-25T10:23:24Z",
+        "kind": "transfer",
+        "mux_id": "2001",
+        "asset": "native",
+        "amount_raw": "250000000"
+      },
+      "expected": {
+        "customer_ref": "P003",
+        "revision": "memo-table-v3",
+        "line": 2
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "X001",
+          "line": 2,
+          "customer_ref": "P003",
+          "asset_id": "XLM",
+          "amount_raw": "250000000",
+          "booked_at": "2026-12-25T10:28:24Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Row X001 matches the owner in registry memo-table-v3 line 2, the asset and the amount."
+      ]
+    },
+    {
+      "ref": "0027634300618833920-0000000000",
+      "code": "MATCH",
+      "flags": [],
+      "event": {
+        "event_id": "0027634300618833920-0000000000",
+        "tx_hash": "2956614adadf24f00f2a98567b901e2f958fdd3ce9969755724bcd6053a49649",
+        "ledger": 6434112,
+        "closed_at": "2026-12-25T10:23:39Z",
+        "kind": "transfer",
+        "mux_id": "2004",
+        "asset": "native",
+        "amount_raw": "150000000"
+      },
+      "expected": {
+        "customer_ref": "P004",
+        "revision": "memo-table-v3",
+        "line": 5
+      },
+      "conflicting": [],
+      "actual": [
+        {
+          "row_id": "X004",
+          "line": 5,
+          "customer_ref": "P004",
+          "asset_id": "XLM",
+          "amount_raw": "150000000",
+          "booked_at": "2026-12-25T10:28:39Z"
+        }
+      ],
+      "held": [],
+      "candidates": [],
+      "reasons": [
+        "Row X004 matches the owner in registry memo-table-v3 line 5, the asset and the amount."
+      ]
+    }
+  ],
+  "changes": null,
+  "snapshot": {
+    "source": "rpc",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "network": "testnet",
+    "vault": "GDNDGUWGDCS5UBOLOG6UGOWJUFY642EB2S3OVGW7347CGT5USTSM6GWA",
+    "sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "ledger_start": 6434108,
+    "ledger_end": 6434113,
+    "complete": true,
+    "missing": [],
+    "decode_errors": [],
+    "pages": 1,
+    "skipped": {
+      "other_destination": 0,
+      "other_kind": 0,
+      "failed_tx": 0
+    },
+    "deposits": [
+      {
+        "event_id": "0027634287733936128-0000000000",
+        "tx_hash": "d52e5fcdb2500a0e6da29af7f077437f6c80cbc2de903fc92b2ccd74a9bf152e",
+        "ledger": 6434109,
+        "closed_at": "2026-12-25T10:23:24Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "2001",
+        "asset": "native",
+        "amount_raw": "250000000"
+      },
+      {
+        "event_id": "0027634292028882944-0000000000",
+        "tx_hash": "2deaea5ad72dce519e496d9459f11279afaa14c4115f62644c797ec88ad7800a",
+        "ledger": 6434110,
+        "closed_at": "2026-12-25T10:23:29Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "2002",
+        "asset": "native",
+        "amount_raw": "400000000"
+      },
+      {
+        "event_id": "0027634296323915776-0000000000",
+        "tx_hash": "a80d31940275582b97e0fcee1db5beeff851e6438406ff70dd7b38235e33ddab",
+        "ledger": 6434111,
+        "closed_at": "2026-12-25T10:23:34Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "2003",
+        "asset": "native",
+        "amount_raw": "400000000"
+      },
+      {
+        "event_id": "0027634300618833920-0000000000",
+        "tx_hash": "2956614adadf24f00f2a98567b901e2f958fdd3ce9969755724bcd6053a49649",
+        "ledger": 6434112,
+        "closed_at": "2026-12-25T10:23:39Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": "2004",
+        "asset": "native",
+        "amount_raw": "150000000"
+      },
+      {
+        "event_id": "0027634304913797120-0000000000",
+        "tx_hash": "4f517b6a2ce755f9d212eedb3f2dc5bee8e0bbc7c02f8a75eca0b05866040445",
+        "ledger": 6434113,
+        "closed_at": "2026-12-25T10:23:44Z",
+        "op_index": 0,
+        "kind": "transfer",
+        "mux_id": null,
+        "asset": "native",
+        "amount_raw": "100000000"
+      }
+    ]
+  }
+}

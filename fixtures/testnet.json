@@ -1,0 +1,100 @@
+{
+  "network": "testnet",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "accounts": {
+    "issuer": "GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+    "payer": "GDBNBPM222NAZVNJ2ZB4ILBKLHKK2LH5RO2BOKQEP4P5A5JVW3WGUH5O",
+    "operator": "GDOSDDAXMSPX6QP24TLUTRS34RERX5UNCUWGG2R4XYG34R7GJSUNOGQZ",
+    "exchange": "GDNDGUWGDCS5UBOLOG6UGOWJUFY642EB2S3OVGW7347CGT5USTSM6GWA"
+  },
+  "vault": {
+    "contract": "CCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG7UIP",
+    "asset": "CRED:GCLKUIQT7LK5N4X4IFNHAUS6J3V67X3RRAVDAKS6B5PWHV4BKRTAXS4J",
+    "sac": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+    "ledger_start": 6434098,
+    "ledger_end": 6434108,
+    "deploy_tx": "35fd7e4067abe8db2adba468987fcde3199839113df07d3dfadc83a1f4a759db",
+    "operator_withdrawal_tx": "46df165f84e7832b81f111de5742d914ebe2ba16c2b1801550b55ada64443a8d",
+    "deposits": [
+      {
+        "id": "1001",
+        "address": "WCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG6AAAAAAAAAAD5E3IY",
+        "amount": "500 CRED",
+        "tx_hash": "484428010beacabe3f482be389f5adc7423363748eaefc4bbac4d216f2e0d052",
+        "ledger": 6434103
+      },
+      {
+        "id": "1002",
+        "address": "WCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG6AAAAAAAAAAD5JK3Y",
+        "amount": "200 CRED",
+        "tx_hash": "3905ea0ebdc1bc17f4a2659e5a40919bbbad20bacfb2b9e2591debe5cdd7827e",
+        "ledger": 6434104
+      },
+      {
+        "id": "1003",
+        "address": "WCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG6AAAAAAAAAAD5N2KY",
+        "amount": "200 CRED",
+        "tx_hash": "01e71af7e271c51a816f38309abac4e77cee84a299a957f6e683d58a3bcdce59",
+        "ledger": 6434105
+      },
+      {
+        "id": "1004",
+        "address": "WCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG6AAAAAAAAAAD5SJ5Y",
+        "amount": "200 CRED",
+        "tx_hash": "1c147ba5e51efb085ac14f3935322810c126bab475c1e69275171087a4a044d1",
+        "ledger": 6434106
+      },
+      {
+        "id": "1005",
+        "address": "WCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG6AAAAAAAAAAD5WZMY",
+        "amount": "200 CRED",
+        "tx_hash": "98f771f84994dd298c714fcfa858cad7b41f091f9f45e83f131a90d5629216bb",
+        "ledger": 6434107
+      }
+    ]
+  },
+  "exchange": {
+    "account": "GDNDGUWGDCS5UBOLOG6UGOWJUFY642EB2S3OVGW7347CGT5USTSM6GWA",
+    "asset": "native",
+    "sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "ledger_start": 6434108,
+    "ledger_end": 6434113,
+    "deposits": [
+      {
+        "id": "2001",
+        "via": "memo",
+        "amount": "25 XLM",
+        "tx_hash": "d52e5fcdb2500a0e6da29af7f077437f6c80cbc2de903fc92b2ccd74a9bf152e",
+        "ledger": 6434109
+      },
+      {
+        "id": "2002",
+        "via": "memo",
+        "amount": "40 XLM",
+        "tx_hash": "2deaea5ad72dce519e496d9459f11279afaa14c4115f62644c797ec88ad7800a",
+        "ledger": 6434110
+      },
+      {
+        "id": "2003",
+        "via": "muxed",
+        "amount": "40 XLM",
+        "tx_hash": "a80d31940275582b97e0fcee1db5beeff851e6438406ff70dd7b38235e33ddab",
+        "ledger": 6434111
+      },
+      {
+        "id": "2004",
+        "via": "memo",
+        "amount": "15 XLM",
+        "tx_hash": "2956614adadf24f00f2a98567b901e2f958fdd3ce9969755724bcd6053a49649",
+        "ledger": 6434112
+      },
+      {
+        "id": null,
+        "via": "none",
+        "amount": "10 XLM",
+        "tx_hash": "4f517b6a2ce755f9d212eedb3f2dc5bee8e0bbc7c02f8a75eca0b05866040445",
+        "ledger": 6434113
+      }
+    ]
+  }
+}

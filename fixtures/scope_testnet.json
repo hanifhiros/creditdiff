@@ -1,0 +1,9 @@
+{
+  "network": "testnet",
+  "vault": "CCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG7UIP",
+  "sac": "CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2",
+  "ledger_start": 6434098,
+  "ledger_end": 6434108,
+  "cutoff": "2026-12-25T11:23:19Z",
+  "sla_seconds": 900
+}
