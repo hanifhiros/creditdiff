@@ -1,0 +1,3 @@
+# Testnet fixture generator emits CRLF for CSV and LF for JSON. Make checkout bytes deterministic on every OS.
+fixtures/*.csv text eol=crlf
+fixtures/*.json text eol=lf
