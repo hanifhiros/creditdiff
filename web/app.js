@@ -3,6 +3,7 @@
  * network traffic is the read-only RPC query for the scope's ledger window.
  */
 import './style.css';
+import { choose as showJournal } from './flow.js';
 import { parseScope, checkSnapshot, runAudit, redact, reportToCsv, readCsv, REGISTRY_COLUMNS, JOURNAL_COLUMNS } from '../src/core/index.js';
 import { readSnapshot, RPC_URLS } from '../src/reader/rpc.js';
 import { SCENARIOS, DEMO_SCOPE } from './demo.js';
@@ -184,7 +185,7 @@ for (const id of ['#cancelBtn', '#cancelLive']) $(id).addEventListener('click', 
  * Runs an audit. With `previous`, the journal is re-checked against that report's frozen
  * snapshot and the result lists what changed; with `live`, the chain is always re-read.
  */
-async function run({ previous = null, live = false } = {}) {
+async function run({ previous = null, live = false, showAll = false } = {}) {
   if (state.busy) return;
   showError(null);
   setBusy(true);
@@ -206,7 +207,7 @@ async function run({ previous = null, live = false } = {}) {
       journal: state.files.journal,
     });
     state.source = source;
-    state.filter = state.report.findings.some((f) => CODE_INFO[f.code].tone !== 'ok') ? 'attention' : 'all';
+    state.filter = !showAll && state.report.findings.some((f) => CODE_INFO[f.code].tone !== 'ok') ? 'attention' : 'all';
     renderResults();
     resultsEl.scrollIntoView({ behavior: 'instant', block: 'start' });
   } catch (err) {
@@ -250,7 +251,11 @@ resultsEl.addEventListener('click', (e) => {
   else if (target.dataset.action === 'json') download(`${name}.json`, `${JSON.stringify(exported(), null, 2)}\n`, 'application/json');
   else if (target.dataset.action === 'csv') download(`${name}.csv`, reportToCsv(exported()), 'text/csv');
   else if (target.dataset.action === 'live') run({ live: true });
-  else if (target.dataset.action === 'fixed' && state.scenario) { setFile('journal', state.scenario.fixed); run({ previous: state.report }); }
+  else if (target.dataset.action === 'fixed' && state.scenario) {
+    if (state.scenario.id === 'equal') showJournal(true);
+    setFile('journal', state.scenario.fixed);
+    run({ previous: state.report });
+  }
 });
 
 resultsEl.addEventListener('change', async (e) => {
@@ -280,21 +285,25 @@ $('#demoList').innerHTML = SCENARIOS.map((s) => html`
     <span class="demo-blurb">${s.blurb}</span>
   </button>`).join('');
 
-function launchScenario(id) {
+function launchScenario(id, corrected = false, showAll = false) {
   if (state.busy) return;
   const scenario = SCENARIOS.find((s) => s.id === id);
   if (!scenario) return;
   fillScope(scenario.scope);
   state.scenario = scenario;
+  if (id === 'equal') showJournal(corrected);
   state.snapshot = scenario.snapshot;
   state.snapshotSource = 'demo';
   setFile('registry', scenario.registry);
-  setFile('journal', scenario.journal);
+  setFile('journal', corrected && scenario.fixed ? scenario.fixed : scenario.journal);
   renderSourceNote();
-  run();
+  run({ showAll });
 }
 $('#demoList').addEventListener('click', (e) => launchScenario(e.target.closest('[data-demo]')?.dataset.demo));
 $('#quickDemo').addEventListener('click', () => launchScenario('equal'));
+$('#inspectDemo').addEventListener('click', () => {
+  launchScenario('equal', $('#corrected').getAttribute('aria-pressed') === 'true', true);
+});
 
 fillScope(DEMO_SCOPE);
 renderSourceNote();

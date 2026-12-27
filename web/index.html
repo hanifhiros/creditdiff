@@ -5,48 +5,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CreditDiff — deposit attribution audit for Stellar</title>
 <meta name="description" content="Checks that every muxed (W…) deposit on Stellar was credited to the right customer: chain events, an independent owner registry and the operator's journal, compared row by row in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23312e81'/%3E%3Cpath d='M9 11h6a5 5 0 0 1 0 10H9zM19 16h5' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0d0e'/%3E%3Cpath d='M5 10C16 10 16 22 27 22M5 22C16 22 16 10 27 10' stroke='%23c2fc38' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#" aria-label="CreditDiff home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 11h6a5 5 0 0 1 0 10H9zM19 16h5"/></svg>
-      CreditDiff
+<div class="orbit" id="top">
+  <header class="nav shell">
+    <a class="wordmark" href="#top" aria-label="CreditDiff home">
+      <svg viewBox="0 0 40 32" aria-hidden="true"><path d="M2 7 C20 7 20 25 38 25 M2 25 C20 25 20 7 38 7" fill="none" stroke="currentColor" stroke-width="6"/></svg>CreditDiff
     </a>
-    <p class="topbar-note">Stellar · read-only</p>
-    <a class="topbar-link" href="https://github.com/hanifhiros/creditdiff">Source</a>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="intro" aria-label="CreditDiff overview">
-    <div class="intro-copy">
-      <p class="overline"><span class="signal-dot" aria-hidden="true"></span> Stellar deposit audit</p>
-      <h1>Every deposit.<br>The right customer.</h1>
-      <p>Find deposits credited to the wrong customer, even when the ledger balances.</p>
-      <div class="hero-actions">
-        <button class="button primary hero-button" id="quickDemo" type="button">Try the 30-second demo <span aria-hidden="true">→</span></button>
-        <a class="own-audit" href="#setupTitle" id="ownAudit">Run your own audit <span aria-hidden="true">↗</span></a>
-      </div>
-      <p class="hero-note">Read-only · No wallet connection · Files stay in this tab</p>
+    <nav aria-label="Main">
+      <a href="#example">Trace a swap</a>
+      <a href="#benchmark">Benchmark</a>
+      <a id="allCases" href="#scenarios">Scenarios</a>
+    </nav>
+    <div class="utilities">
+      <a class="repo" href="https://github.com/hanifhiros/creditdiff">GitHub &#8599;</a>
+      <a href="#setupTitle" id="ownAudit">Audit your files <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></a>
     </div>
-    <aside class="demo card" aria-label="Example of a balanced ledger with attribution errors">
-      <div class="preview-head"><h2>Balanced ledger</h2><span class="status-clean sample-pill">✓ Totals match</span></div>
-      <div class="balance-pair">
-        <div><span>On-chain</span><strong>1,300 <small>CRED</small></strong></div>
-        <span class="equal-sign" aria-hidden="true">=</span>
-        <div><span>Journal</span><strong>1,300 <small>CRED</small></strong></div>
+  </header>
+  <div class="stage shell">
+    <div class="pitch">
+      <div class="eyebrow"><i></i>Stellar deposit audit</div>
+      <h1>Every deposit.<br>The right<br><em>customer.</em></h1>
+      <p>Swapped deposits can leave every balance looking right. CreditDiff checks each Stellar deposit against its registered owner.</p>
+      <div class="launch">
+        <button id="quickDemo" type="button">Run demo audit <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></button>
+        <button id="watch" type="button" aria-haspopup="dialog"><span class="playIcon"></span>Watch demo <small>1:00</small></button>
       </div>
-      <div class="sample-table">
-        <div class="sample-row sample-label"><span>Deposit</span><span>Owner</span><span>Booked to</span></div>
-        <div class="sample-row"><strong>200 CRED</strong><span>Delta</span><span class="mismatch">Echo</span></div>
-        <div class="sample-row"><strong>200 CRED</strong><span>Echo</span><span class="mismatch">Delta</span></div>
-      </div>
-      <div class="sample-insight"><span class="sample-alert" aria-hidden="true">!</span><div><strong>2 miscredited deposits</strong><span>400 CRED attributed to the wrong owners.</span></div></div>
-      <p class="sample-caption">Real Stellar Testnet transfers · Synthetic registry and journal</p>
-    </aside>
+    </div>
+    <section class="theatre" aria-label="Interactive illustration of a miscredited deposit">
+      <canvas id="far" aria-hidden="true"></canvas>
+      <canvas id="near" aria-hidden="true"></canvas>
+      <a id="flag" href="#example" aria-label="Trace deposit J004, credited to the wrong owner">
+        <span class="reticle"></span><span class="coin-label"><span>J004 &nbsp;/&nbsp; 200 CRED</span><b id="flagText">Wrong owner</b><i>&#8599;</i></span>
+      </a>
+    </section>
+  </div>
+  <div class="rail shell">
+    <a href="#example"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg> Trace a swap</a>
+    <span class="railLine"></span>
+    <span class="note">Read-only <i></i> Runs in your browser</span>
+    <button id="motion" type="button" aria-label="Pause animation"><span></span></button>
+  </div>
+</div>
+<dialog id="film" aria-labelledby="filmTitle">
+  <div><strong id="filmTitle">CreditDiff &nbsp; / &nbsp; 60-second demo</strong><button id="closeFilm" aria-label="Close video" type="button">&#215;</button></div>
+  <video id="movie" playsinline controls preload="none" aria-label="CreditDiff demo with English captions" src="creditdiff-demo.mp4"></video>
+  <p id="filmError" hidden>Video unavailable. <a href="#example">Explore the interactive example instead.</a></p>
+</dialog>
+<section class="breakdown shell" id="example" aria-labelledby="how">
+  <div class="trace-intro">
+    <div>
+      <p class="kicker">Stellar Testnet / Sample journal</p>
+      <h2 id="how">Same amount. <em>Different owners.</em></h2>
+      <p class="lesson">Delta and Echo each deposited 200 CRED. Their entries were swapped, but both balances still look right. Switch journals to see who got each deposit.</p>
+    </div>
+    <div class="switcher" role="group" aria-label="Compare journal versions">
+      <button type="button" aria-pressed="true" id="swapped"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 4 C12 4 12 16 22 16 M1 16 C12 16 12 4 22 4 M18 1 L22 4 18 7 M18 13 L22 16 18 19"/></svg>Swapped</button>
+      <button type="button" aria-pressed="false" id="corrected"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 4H22 M1 16H22 M18 1 L22 4 18 7 M18 13 L22 16 18 19"/></svg>Corrected</button>
+    </div>
+  </div>
+  <div class="trace">
+    <div class="flowHead"><span>Registry owner</span><span>Journal credit</span></div>
+    <div class="flowRows">
+      <div class="station source"><i class="identity delta" aria-hidden="true"></i><div><b>Delta</b><small>200 CRED</small></div></div>
+      <div class="station dest"><i class="verdict" aria-hidden="true"></i><div><b>Delta</b><small id="rowDelta">J005</small></div></div>
+      <div class="station source"><i class="identity echo" aria-hidden="true"></i><div><b>Echo</b><small>200 CRED</small></div></div>
+      <div class="station dest"><i class="verdict" aria-hidden="true"></i><div><b>Echo</b><small id="rowEcho">J004</small></div></div>
+      <canvas id="routes" aria-hidden="true"></canvas>
+    </div>
+    <div class="readout">
+      <div role="status" aria-live="polite" aria-atomic="true"><strong id="outcome">2 wrong credits</strong><span id="explanation">400 CRED affected</span></div>
+      <button type="button" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7 M3 3v7h7"/></svg>Replay</button>
+    </div>
+  </div>
+  <div class="audit-link"><p>Showing 2 of 5 deposits. The other three match in both journals.</p><button type="button" id="inspectDemo">Inspect all 5 deposits <span>&#8594;</span></button></div>
+</section>
+<section class="evidence shell" id="benchmark" aria-labelledby="benchmarkTitle">
+  <div class="benchCopy">
+    <p class="kicker">Synthetic benchmark &nbsp;/&nbsp; Seed 42</p>
+    <h2 id="benchmarkTitle">What balances <em>miss.</em></h2>
+    <p class="lesson">We planted 225 errors in 10,000 simulated deposits. The totals still balanced for all 50 entries involved in equal-amount swaps. CreditDiff flagged every one.</p>
+    <a href="https://github.com/hanifhiros/creditdiff/blob/main/docs/BENCHMARK.md">See how the test works &#8599;</a>
+  </div>
+  <div class="matrix">
+    <div class="pixels" aria-hidden="true"></div>
+    <div class="meter"><div><strong><span id="matchedCount">225</span><span> / 225</span></strong>Errors classified correctly</div><div><strong>0</strong>False positives</div></div>
+  </div>
+</section>
+<main class="wrap"><section id="scenarios" aria-label="Demo scenarios">
     <details class="scenario-details"><summary>Explore all 9 demo scenarios</summary><div class="demo-list" id="demoList"></div></details>
   </section>
 
@@ -54,7 +102,7 @@
   <p id="globalError" class="global-error" role="alert" hidden></p>
   <section id="results" class="results" hidden aria-live="polite"></section>
   <details class="setup-panel" id="setupPanel">
-    <summary>Run your own audit <span class="muted">Use your scope, registry and journal</span></summary>
+    <summary>Audit your files <span class="muted">Use your scope, registry and journal</span></summary>
   <section class="card setup" aria-labelledby="setupTitle">
     <div class="card-head">
       <h2 id="setupTitle">Audit inputs</h2>
@@ -145,7 +193,7 @@
 <dialog id="detail" class="detail" aria-labelledby="detailTitle"></dialog>
 
 <footer class="wrap footer">
-  <p>Registry and journal files are parsed in this tab and never leave it. The only network traffic is the read-only Stellar RPC query for the scope’s ledger window.</p>
+  <p>Registry and journal files are parsed in this tab and never leave it. A live audit reads data from Stellar RPC. CreditDiff cannot move funds or edit your journal.</p>
 </footer>
 
 <script type="module" src="app.js"></script>
