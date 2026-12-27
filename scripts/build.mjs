@@ -1,14 +1,15 @@
 /**
- * build.mjs — bundles the browser app into one self-contained dist/index.html
- * (scripts, styles and demo fixtures inlined; works offline and from file://).
+ * build.mjs - bundles the browser app into one self-contained dist/index.html
+ * (scripts, styles and demo fixtures inlined; works offline and from file://; optional film served alongside).
  *
  *   node scripts/build.mjs           production build
  *   node scripts/build.mjs --serve   rebuild on change and serve http://localhost:8000
  */
 import * as esbuild from 'esbuild';
 import { fileURLToPath } from 'node:url';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 
+const portable = process.argv.includes('--portable');
 const serve = process.argv.includes('--serve');
 const root = new URL('../', import.meta.url);
 const path = (p) => fileURLToPath(new URL(p, root));
@@ -32,6 +33,13 @@ const singleFile = {
         .replace('<link rel="stylesheet" href="style.css">', () => `<style>${output('.css')}</style>`)
         .replace('<script type="module" src="app.js"></script>', () => `<script type="module">${output('.js').replaceAll('</script', '<\\/script')}</script>`);
       await mkdir(path('dist'), { recursive: true });
+      // The hosted page can start without downloading the film. The portable copy travels alone.
+      await copyFile(path('web/creditdiff-demo.mp4'), path('dist/creditdiff-demo.mp4'));
+      if (portable) {
+        const film = await readFile(path('web/creditdiff-demo.mp4'), 'base64');
+        const single = html.replace('src="creditdiff-demo.mp4"', () => 'src="data:video/mp4;base64,' + film + '"');
+        await writeFile(path('dist/CreditDiff_Neon_Studio.html'), single);
+      }
       await writeFile(path('dist/index.html'), html);
       console.log(`dist/index.html (${Math.round(html.length / 1024)} kB)`);
     });
