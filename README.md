@@ -1,106 +1,145 @@
-# CreditDiff
+# CreditDiff — Neon Studio
 
 **Every deposit. The right customer.**
 
-CreditDiff 2.2 presents the same verified 2.1 audit engine in a streamlined, responsive UI. The guided demo exposes the equal-amount swap with a single click, details first and a corrected-journal re-audit immediately after the findings.
+A read-only deposit attribution audit for Stellar. CreditDiff catches miscredited deposits that ordinary balance reconciliation can miss, using on-chain evidence, historical address ownership and the operator's credit journal.
 
-Exchanges, wallets and payment apps pool their customers' funds at one address and tell each customer an
-id: a **memo ID** (or the equivalent M… address) on a hot-wallet account, or — new in Protocol 30 — a **W…
-address** on a vault contract (CAP-0084). The chain records *which id* received money; the operator's journal
-records *whom it credited*. If an import job swaps two customers, the day's totals still balance and nobody
-notices; if a deposit arrives without its memo, someone has to work it out by hand.
+Built for **Stellar Hacks: Full Orbit** · v2.2.0 · Stellar Testnet prototype
 
-CreditDiff re-derives each deposit from the chain, looks up who owned its id **at the ledger it landed** in an
-independent owner registry, and checks the operator's credit journal row by row. Every deposit gets one finding
-code, the evidence behind it and a next step. Both deposit models arrive as the same Stellar Asset Contract
-`transfer` event (CAP-0067), so one read-only reader covers XLM and any issued asset.
+[Offline interactive demo](dist/CreditDiff_Neon_Studio.html) · [60-second animated demo (MP4)](dist/creditdiff-demo.mp4) · [Testnet evidence](docs/TESTNET_EVIDENCE.md) · [Benchmark](docs/BENCHMARK.md)
 
-- **Who it is for:** deposit operations and finance teams at exchanges, custodial wallets and payment
-  platforms that pool deposits and can export a credit journal ([market notes](docs/MARKET.md)).
-- **What it catches that balance checks don't:** on 10,000 synthetic deposits with 225 planted faults, a
-  totals check passes every swap and per-customer balances miss 48 of 50 equal-amount swaps; CreditDiff
-  names all 225 with zero false positives ([benchmark](docs/BENCHMARK.md)).
-- **Read-only:** no keys, no transactions, no journal edits. The only network call is Stellar RPC
-  `getNetwork` / `getHealth` / `getEvents`.
-- **Local:** the web app runs in the browser tab; registry and journal files never leave it.
-- **Reproducible:** reports are deterministic. The audit id is a digest of the inputs, and a report embeds
-  its chain snapshot, so it can be re-run offline after the journal is corrected.
+![CreditDiff Neon Studio landing page on desktop and mobile, with interactive orbit and wrong-owner alert](docs/neon-landing.jpg)
 
+## Try CreditDiff in 60 seconds
+
+| Option | Instructions |
+| --- | --- |
+| **Offline demo (recommended)** | Open [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) on GitHub, download the raw file, then open it in a modern browser. The animated UI, demo fixtures and video are embedded; no installation, wallet or connection is required. |
+| **Watch the film** | [creditdiff-demo.mp4](dist/creditdiff-demo.mp4) — 60 seconds, animated story, English captions, 720p at 60 fps. Also available through **Watch demo** in the landing page. |
+| **Hosted demo** | [creditdiff.hackathon-62b.workers.dev](https://creditdiff.hackathon-62b.workers.dev) — configured Cloudflare Workers URL. Verify that it serves this revision before submission; the GitHub/offline build is the reference release. |
+| **Run from source** | Node.js 20+; run `npm ci` and `npm run demo`, then open [localhost:8000](http://localhost:8000). |
+
+1. Click **Run demo audit**. The equal-amount swap scenario returns **ISSUES**.
+2. Open **Details** on a finding to inspect the deposit, historical registry owner, credited customer, journal row and on-chain transaction reference.
+3. Click **Re-audit corrected demo**. The same recorded chain snapshot is audited again using the corrected synthetic journal; expect **CLEAN** and two resolved findings.
+4. Explore **Trace a swap** and toggle **Swapped** / **Corrected** to see the routing error visually, or open all nine demo scenarios.
+
+## The problem: correct balances, wrong customers
+
+Exchanges, custodial wallets and payment platforms often pool deposits at a shared address. An on-chain memo or muxed ID identifies the intended customer, but an import or attribution error can credit a different customer's journal.
+
+Consider two equal deposits in our Testnet vault example:
+
+| Entry | Amount | Registry owner | Swapped journal | Corrected journal |
+| --- | ---: | --- | --- | --- |
+| J004 | 200 CRED | Delta | Echo — wrong | Delta — match |
+| J005 | 200 CRED | Echo | Delta — wrong | Echo — match |
+
+The full example contains five deposits totaling **1,300 CRED**. Both the on-chain and booked totals match; every customer's aggregate balance also matches. Nevertheless, two entries affecting **400 CRED** belong to the wrong owners. This is an attribution discrepancy, not a claim that 400 CRED was lost.
+
+| Swapped journal | Corrected journal |
+| --- | --- |
+| 2 wrong-customer findings, 3 matches | 5 matches, 0 findings |
+| ![Animated film showing J004 and J005 crossed between Delta and Echo](docs/neon-demo.jpg) | ![Interactive corrected journal showing both deposits routed to their registered owners](docs/neon-corrected.jpg) |
+
+CreditDiff identifies the individual errors and lets the operator verify a corrected journal. It never edits the journal or moves funds.
+
+## Why Stellar?
+
+- **Classic payments:** supports numeric memo IDs and muxed M… addresses on a shared G… hot wallet.
+- **Soroban vaults:** supports muxed W… deposit addresses on vault contracts ([CAP-0084](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0084.md)).
+- **One event model:** the Stellar Asset Contract `transfer` event ([CAP-0067](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0067.md)) provides the deposit and customer ID used by the reader.
+- **Historical attribution:** resolve ownership at the ledger in which the deposit landed, not simply the current ID assignment.
+
+Read [real Testnet transaction references and captures](docs/TESTNET_EVIDENCE.md), including five CRED vault deposits and five XLM hot-wallet payments. Registries and journals used for the demo are synthetic.
+
+## How CreditDiff works
+
+```text
+Stellar RPC          → chain deposits        ┐
+Owner registry CSV   → historical ownership  ├─→ Audit engine → Findings + evidence
+Credit journal CSV   → posted credits        ┘                           │
+                                                                         ↓
+                                                        Corrected journal → Re-audit
+                                                           (same chain snapshot)
 ```
-Stellar RPC ──getEvents──▶ reader  ──▶ deposits (event id, ledger, mux id, amount)
-owner registry CSV ─────▶ adapter ──▶ owner of each mux id over time          ──▶ engine ──▶ one finding per deposit
-credit journal CSV ─────▶ adapter ──▶ posted / held / rejected rows                       totals, per-customer balance,
-                                                                                         anonymized JSON + CSV report
-```
 
-Source repository: https://github.com/hanifhiros/creditdiff
+- **Read-only:** no private keys, wallet connection, transaction signing or automatic credits. Live reads use Stellar RPC.
+- **Independent evidence:** the registry must come from the system that issues deposit IDs, not from the journal being audited.
+- **Local-first:** the browser parses the registry and journal locally; those files are not uploaded to a server.
+- **Reproducible:** one primary finding per deposit/reference, deterministic audit IDs, frozen chain snapshots and comparison against a prior audit.
+- **Actionable:** review the relevant event and journal row, then export a pseudonymized JSON report or CSV findings. Review exported identifiers before sharing.
 
-## How to run
+## Measured results
 
-Prerequisites: Node.js 20 or newer. No accounts, keys or environment variables are needed to run the app.
-Rebuilding the vault contract or seeding new testnet evidence also needs Rust (target `wasm32v1-none`) and the
-[Stellar CLI](https://developers.stellar.org/docs/tools/cli).
+| Reproducible test | Result |
+| --- | ---: |
+| Synthetic deposits (seed 42) | 10,000 |
+| Planted faults, correctly classified | **225 / 225** |
+| False positives on this benchmark | **0** |
+| Equal-amount swap entries missed by customer-balance comparison | 48 / 50 |
+| Local Node.js unit/rule tests | **44 / 44 passed** |
+
+The [benchmark methodology and complete results](docs/BENCHMARK.md) explain each fault and the baseline comparisons. Every swap passes the totals check; per-customer comparison can miss same-amount swaps. These results measure performance on known synthetic faults, not production loss rates or an operator pilot.
+
+To reproduce:
 
 ```bash
 npm ci
-npm run demo            # http://localhost:8000 (click Try the 30-second demo)
+npm run check
+npm run benchmark
+npm run build
 ```
 
-Hosted demo: **https://creditdiff.hackathon-62b.workers.dev**. Verify the deployed revision matches this source before submission. `npm run build` produces a self-contained `dist/index.html`, which also works opened straight from disk.
+## Demo scenarios
 
-Other commands:
+| Case | What the audit finds |
+| --- | --- |
+| Exchange hot wallet · XLM by memo ID | Two `WRONG_CUSTOMER` entries; one deposit without a memo needs manual attribution |
+| Swapped customers, different amounts | Two `WRONG_CUSTOMER` findings; 700 CRED affected; totals balance |
+| Equal-amount swap | Two `WRONG_CUSTOMER` findings; 400 CRED affected; every balance agrees |
+| Owner changed at a ledger boundary | One `WRONG_CUSTOMER` finding against the previous owner |
+| Mixed faults | `MISSING`, `WRONG_AMOUNT`, `WRONG_ASSET`, `ORPHAN_CREDIT` |
+| Duplicate posting | `DUPLICATE` |
+| Registry conflict | `CONFLICT` |
+| Simulated RPC outage | `INCOMPLETE` — no sign-off on the unread ledger range |
+| Correct journal | `CLEAN` |
+
+## Developer quick start
+
+Prerequisites: Node.js 20 or newer. The recorded demo does not require a wallet, credentials or an RPC connection.
 
 ```bash
-npm test                # unit and rule tests (node:test), no network
-npm run check           # lint (ESLint) + type check (TypeScript checkJs) + tests
-npm run benchmark       # planted-fault benchmark: totals check vs per-customer balances vs CreditDiff
-npm run verify:testnet  # live testnet read of the demo window, audited against the correct journal
-npm run build           # dist/index.html
-npm run seed:testnet    # fresh testnet evidence: accounts, asset, vault, deposits (needs the Stellar CLI + Rust)
-npm run deploy          # build and publish dist/ to Cloudflare Workers (needs CLOUDFLARE_API_TOKEN)
+git clone https://github.com/hanifhiros/creditdiff.git
+cd creditdiff
+npm ci
+npm run demo
 ```
 
-### The demo
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | ESLint, TypeScript checkJs and unit/rule tests |
+| `npm run benchmark` | Deterministic synthetic benchmark |
+| `npm run build` | Build `dist/index.html` and copy the video next to it |
+| `node scripts/build.mjs --portable` | Rebuild the standalone `dist/CreditDiff_Neon_Studio.html`, with the video embedded |
+| `npm run verify:testnet` | Re-read the recorded Testnet window via live RPC (subject to retention) |
+| `npm run fixtures` | Regenerate demo cases from the raw captures |
+| `npm run seed:testnet` | Create fresh Testnet evidence (requires Stellar CLI and Rust) |
+| `npm run deploy` | Build and deploy to the configured Cloudflare Workers account; requires authorized Cloudflare credentials |
 
-The demo deposits are real testnet transactions created for this project
-([docs/TESTNET_EVIDENCE.md](docs/TESTNET_EVIDENCE.md)): five XLM payments to an exchange hot wallet (memo IDs
-2001–2004, one via its M… address, one with no memo at all), and five CRED transfers into the project's own
-vault contract (500, 200, 200, 200 and 200 CRED to W… mux ids 1001–1005). Each demo case
-audits them against a synthetic journal that breaks one rule:
+### Audit your own data
 
-| Case | What is wrong | Result |
-| --- | --- | --- |
-| Exchange hot wallet · XLM by memo ID | two equal 40 XLM deposits credited to each other's customer; one deposit sent without a memo | 2 × WRONG_CUSTOMER, 1 × no memo (manual attribution) |
-| Swapped customers | Alpha's 500 and Bravo's 200 credited to each other | 2 × WRONG_CUSTOMER, 700 CRED affected, Alpha short 300 — totals balance |
-| Equal-amount swap | two 200 deposits swapped | 2 × WRONG_CUSTOMER — every balance, total and per customer, still checks out |
-| Owner changed at ledger boundary | stale journal credits prior owner at the R8 transition | 1 × WRONG_CUSTOMER, 500 CRED affected |
-| Mixed faults | pending past the deadline, short amount, look-alike asset, credit with no deposit | MISSING, WRONG_AMOUNT, WRONG_ASSET, ORPHAN_CREDIT |
-| Duplicate posting | one deposit booked twice | DUPLICATE |
-| Registry conflict | mux 1002 handed to a second owner without closing the first interval | CONFLICT |
-| RPC outage | ledgers 6434106–6434108 not read (simulated) | INCOMPLETE — no conclusions |
-| Correct journal | nothing | CLEAN |
-
-Start with **Try the 30-second demo**, inspect a finding, and use **Re-audit corrected demo**. Demo cases open from a recorded snapshot so they work offline; **Re-read from testnet** repeats the
-audit on a live read. After a failing case, **Use the demo's corrected journal** re-audits the same
-snapshot and lists what changed.
-
-### Auditing your own data
-
-In the web app, fill in the scope (or load a `scope.json`), add the two CSVs and press **Run audit**.
-From the command line:
+Select **Audit your files**, provide a scope, import the owner registry and credit journal CSVs, then select **Run audit**. The current data limits and schema are documented below. For the equivalent command-line workflow:
 
 ```bash
 node src/cli/audit.mjs --scope fixtures/scope_testnet.json \
   --registry fixtures/assignments.csv --journal fixtures/credits_swapped.csv
-# writes creditdiff-report.json and creditdiff-report.csv (customers pseudonymized; --no-redact keeps them)
 
 node src/cli/audit.mjs --replay creditdiff-report.json \
   --registry fixtures/assignments.csv --journal fixtures/credits_correct.csv
-# re-audits the report's frozen snapshot offline and prints which findings changed
 ```
 
-`--rpc URL` (or the `RPC_URL` environment variable) overrides the public RPC endpoint. Exit codes:
-`0` CLEAN, `1` ISSUES, `2` INCOMPLETE or invalid input, `3` WAITING.
+The first command writes the JSON and CSV report; the second re-audits the frozen snapshot and lists changes. `--rpc URL` (or `RPC_URL`) overrides the public endpoint. Exit codes: `0` CLEAN, `1` ISSUES, `2` INCOMPLETE or invalid input, `3` WAITING.
 
 ## Inputs
 
@@ -164,7 +203,11 @@ src/core/     pure, dependency-free audit logic shared by the CLI and the browse
   xdr.js        the SCVal subset SAC events use;  manifest.js  SHA-256 digests
 src/reader/   Stellar RPC: chunked getEvents with retries and coverage tracking, SAC event decoding
 src/cli/      command line
-web/          browser app (vanilla JS + CSS, bundled by scripts/build.mjs into one HTML file)
+web/          Neon Studio UI (HTML, CSS, Canvas motion and audit controls)
+  flow.js       interactive orbit, journal routing and benchmark animation
+  app.js        audit setup, scenarios, report interaction and exports
+  creditdiff-demo.mp4  animated 60-second film
+dist/         hosted build and standalone offline demo
 contracts/    the test vault (Soroban, Rust): receives W… deposits, only its operator can withdraw
 scripts/      build, seed-testnet.mjs (creates the testnet evidence), benchmark.mjs
 fixtures/     testnet capture and ids, demo scopes, synthetic registries and journals (make_fixtures.mjs)
@@ -178,10 +221,11 @@ the response cursor, retries each page three times, and records every unreadable
 shifting the window. An event id that comes back with different content is a conflict. A credit
 event that cannot be decoded makes the read incomplete.
 
-## Status and limitations
+## Product opportunity and limitations
 
-Built during Stellar Hacks: Full Orbit (December 2026) from the design in
-[docs/design/spec.md](docs/design/spec.md). Honest gaps:
+Potential users are deposit operations, reconciliation and integration teams at exchanges, custodial wallets and Stellar payment platforms. [Market notes](docs/MARKET.md), [interview kit](docs/interviews/README.md) and [pilot plan](docs/pilot/README.md) distinguish measured results from business hypotheses.
+
+Built during Stellar Hacks: Full Orbit (December 2026) from the [original design specification](docs/design/spec.md). Current limitations:
 
 - **Synthetic books.** Registries and journals are fabricated test data; no operator data has been
   audited yet, and the user interviews and pilot in the spec (A12) have not happened. The plan and
@@ -196,6 +240,16 @@ Built during Stellar Hacks: Full Orbit (December 2026) from the design in
   archive RPC (`--rpc`), or fresh evidence from `npm run seed:testnet`.
 - **Mainnet** is supported by the reader (default RPC `https://mainnet.sorobanrpc.com`) but has only
   been exercised on testnet.
+
+## Project evidence and submission
+
+- [Source repository](https://github.com/hanifhiros/creditdiff)
+- [Reproduction and submission checklist](docs/SUBMISSION.md)
+- [Testnet evidence and captured events](docs/TESTNET_EVIDENCE.md)
+- [Benchmark code and results](docs/BENCHMARK.md)
+- [Market research and validation plan](docs/MARKET.md)
+
+Source code and offline demo are available in this repository. The configured hosted endpoint and judge access must be verified before submission. Do not present synthetic journal data or the benchmark as evidence of a real-world deployment or a market-validated product.
 
 ## License
 
