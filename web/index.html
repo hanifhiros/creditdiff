@@ -31,7 +31,7 @@
       <p>Swapped deposits can leave every balance looking right. CreditDiff checks each Stellar deposit against its registered owner.</p>
       <div class="launch">
         <button id="quickDemo" type="button">Run demo audit <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></button>
-        <button id="watch" type="button" aria-haspopup="dialog"><span class="playIcon"></span>Watch demo <small>1:00</small></button>
+        <a id="watch" href="https://youtu.be/559BXl7lllo" target="_blank" rel="noopener noreferrer" aria-label="Watch the 60-second demo on YouTube (opens in a new tab)"><span class="playIcon" aria-hidden="true"></span>Watch demo <small>1:00 &#8599;</small></a>
       </div>
     </div>
     <section class="theatre" aria-label="Interactive illustration of a miscredited deposit">
@@ -49,11 +49,6 @@
     <button id="motion" type="button" aria-label="Pause animation"><span></span></button>
   </div>
 </div>
-<dialog id="film" aria-labelledby="filmTitle">
-  <div><strong id="filmTitle">CreditDiff &nbsp; / &nbsp; 60-second demo</strong><button id="closeFilm" aria-label="Close video" type="button">&#215;</button></div>
-  <video id="movie" playsinline controls preload="none" aria-label="CreditDiff demo with English captions" src="creditdiff-demo.mp4"></video>
-  <p id="filmError" hidden>Video unavailable. <a href="#example">Explore the interactive example instead.</a></p>
-</dialog>
 <section class="breakdown shell" id="example" aria-labelledby="how">
   <div class="trace-intro">
     <div>

@@ -385,7 +385,7 @@ function paint(all=false){
 }
 function frame(now){
   raf=0;
-  if(paused||(!heroVisible&&!exampleVisible)||document.hidden||el("film").hasAttribute("open"))return;
+  if(paused||(!heroVisible&&!exampleVisible)||document.hidden)return;
   if(now-last<14){raf=requestAnimationFrame(frame);return;}
   const dt=min((now-last)/1000,.05);last=now;clock+=dt;
   mx+=(aimX-mx)*dt*5;my+=(aimY-my)*dt*5;
@@ -438,19 +438,6 @@ new IntersectionObserver(([entry])=>{
 const observer=new ResizeObserver(resize);
 observer.observe(near);observer.observe(routes);
 resize();play();
-// The optional film loads only on request. Keep pause and reduced motion preferences intact.
-const movie = /** @type {HTMLVideoElement} */ (el('movie'));
-const film = /** @type {HTMLDialogElement} */ (el('film'));
-el('watch').onclick=()=>{
-  film.showModal();
-  movie.play().catch(()=>{el('filmError').hidden=!movie.error;});
-};
-el('closeFilm').onclick=()=>film.close();
-film.addEventListener('click',e=>{
-  if(e.target===film||e.target instanceof HTMLAnchorElement)film.close();
-});
-film.addEventListener('close',()=>{movie.pause();play();});
-movie.addEventListener('error',()=>{el('filmError').hidden=false;});
 // The fixed benchmark is distinct from the result of a user's current audit.
 const board=el('benchmark'),pixels=board.querySelector('.pixels');
 const dots=Array.from({length:225},()=>pixels.appendChild(document.createElement('i')));
