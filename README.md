@@ -1,4 +1,4 @@
-# CreditDiff — Neon Studio
+# CreditDiff
 
 **Every deposit. The right customer.**
 
