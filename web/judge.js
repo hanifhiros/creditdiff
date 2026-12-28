@@ -1,25 +1,15 @@
-import { issueCertificate, verifyCertificate, compareLive, runBatch } from '../src/core/evidence.js';
+import { verifyCertificate, compareLive, runBatch } from '../src/core/evidence.js';
 import { parseScope, redact } from '../src/core/index.js';
 import { readSnapshot } from '../src/reader/rpc.js';
 import { SCENARIOS } from './demo.js';
 import { html } from './format.js';
 
-export function setupJudge({ launch, getReport, getExport, download, rerun, inspect }) {
+export function setupJudge({ download }) {
   const $ = (s) => document.querySelector(s);
   const status=$('#judgeStatus'), live=$('#liveEvidence'), batch=$('#batchEvidence');
   const btn=$('#verifyChain');
   const demo=SCENARIOS.find(s=>s.id==='equal');
   const show=(msg)=>{status.textContent=msg;};
-  $('#judgeStart').addEventListener('click',async()=>{await launch('equal');show('Step 1: compare the findings with the on-chain event and the owner registry.');});
-  $('#judgeInspect').addEventListener('click',()=>{const r=getReport();if(!r){show('Run the swapped audit first.');return;}inspect(r.findings.find(f=>f.code==='WRONG_CUSTOMER')?.ref ?? r.findings[0]?.ref);show('Step 2: inspect the original transaction, expected owner and journal credit.');});
-  $('#judgeFix').addEventListener('click',async()=>{if(!getReport()){show('Run the swapped audit first.');return;}await rerun();show('Step 3: check the corrected result; the underlying snapshot does not change.');});
-  $('#judgeCert').addEventListener('click',async()=>{
-    const report=getExport();
-    if(!report){show('Run an audit first.');return;}
-    const cert=await issueCertificate(report);
-    download('creditdiff-evidence-'+report.run_id+'.json',JSON.stringify(cert,null,2),'application/json');
-    show('Certificate exported. It binds the report and snapshot by SHA-256; it is not a signature.');
-  });
   $('#verifyCert').addEventListener('change',async(e)=>{
     const input=/** @type {HTMLInputElement} */(e.target);
     try{const file=input.files[0];if(!file)return;if(file.size>40_000_000)throw new Error('Certificate too large');const cert=JSON.parse(await file.text());show(await verifyCertificate(cert)?'Integrity checks passed. Independent on-chain verification is still required.':'Certificate invalid or changed.');}catch(err){show('Cannot verify: '+err.message);}finally{input.value='';}
@@ -30,7 +20,7 @@ export function setupJudge({ launch, getReport, getExport, download, rerun, insp
       const scope=parseScope(demo.scope);
       const fresh=await readSnapshot(scope,{signal:AbortSignal.timeout(25000)});
       const result=await compareLive(scope,demo.snapshot,fresh);
-      live.innerHTML=html`<strong>${result.status}</strong> · ${result.observedCount}/${result.expectedCount} deposits. ${result.status==='VERIFIED'?'Live data matches the recorded deposits.':result.status==='INCOMPLETE'?'Coverage incomplete (retention, RPC or decoding); use snapshot replay, not a live verification claim.':'Live deposits differ; investigate before relying on the snapshot.'}<br>Recorded SHA-256: <code>${result.expected}</code><br>Live SHA-256: <code>${result.observed}</code>`;
+      live.innerHTML=html`<strong>${result.status}</strong> · ${result.observedCount}/${result.expectedCount} deposits. ${result.status==='VERIFIED'?'Live data matches the recorded deposits.':result.status==='INCOMPLETE'?'Coverage incomplete (retention, RPC or decoding); use snapshot replay, not a live verification claim.':'Live deposits differ; investigate before relying on the snapshot.'}<details class="proof-digests"><summary>Show verification hashes</summary>Recorded: <code>${result.expected}</code><br>Live: <code>${result.observed}</code></details>`;
     }catch(err){live.textContent='LIVE UNAVAILABLE — '+err.message+'. Recorded demo remains available; no verification is claimed.';}finally{btn.disabled=false;}
   });
   const example=()=>['equal','exchange'].map(id=>{

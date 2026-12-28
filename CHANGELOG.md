@@ -1,3 +1,9 @@
+# v2.4.0 — Interactive Audit Lab
+
+- Protocol 30 positioning; seven deterministic fault cases; inline evidence and corrected replay.
+- Advanced tools collapsed; baseline comparison and executable CI gate.
+- New film link remains pending until the owner uploads it.
+
 # v2.3.0 — Judge evidence release
 
 - Judge mode, independent live RPC verification and integrity certificates.

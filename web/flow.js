@@ -423,7 +423,7 @@ el('replay').onclick=()=>choose(target===0);
 toggle.onclick=()=>{paused=!paused;play();};
 media.onchange=()=>{paused=media.matches;play();};
 document.addEventListener('visibilitychange',play);
-el('allCases').onclick=()=>{document.querySelector('.scenario-details').setAttribute('open','');};
+
 near.parentElement.addEventListener('pointermove',e=>{
   const rect=near.getBoundingClientRect();
   aimX=clip((e.clientX-rect.left)/width);aimY=clip((e.clientY-rect.top)/height);hovering=true;

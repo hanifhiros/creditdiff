@@ -20,6 +20,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Audit gate permits only a clean journal
+        run: npm run gate -- clean
+      - name: Audit gate must block an equal-amount swap
+        run: |
+          set +e
+          npm run gate -- swap
+          result=$?
+          test "$result" -eq 1
       - name: Offline CLI demo (expects ISSUES, exit 1)
         run: node src/cli/audit.mjs --scope fixtures/demo_scope.json --registry fixtures/assignments.csv --journal fixtures/credits_swapped.csv || test $? -eq 1
       - name: Fixtures are reproducible from the testnet capture

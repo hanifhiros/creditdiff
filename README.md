@@ -4,35 +4,36 @@
 
 A read-only deposit attribution audit for Stellar. CreditDiff catches miscredited deposits that ordinary balance reconciliation can miss, using on-chain evidence, historical address ownership and the operator's credit journal.
 
-Built for **Stellar Hacks: Full Orbit** · v2.3 · Stellar Testnet prototype
+Built for **Stellar Hacks: Full Orbit** · v2.4 · Stellar Testnet prototype
 
 [Offline interactive demo](dist/CreditDiff_Neon_Studio.html) · [60-second animated demo (YouTube)](https://youtu.be/559BXl7lllo) · [Testnet evidence](docs/TESTNET_EVIDENCE.md) · [Benchmark](docs/BENCHMARK.md)
 
 ![CreditDiff Neon Studio landing page on desktop and mobile, with interactive orbit and wrong-owner alert](docs/neon-landing.jpg)
 
-## Judge mode & portfolio audit (v2.3)
+## Interactive Audit Lab (v2.4)
 
-[Open live app](https://creditdiff.hackathon-62b.workers.dev/#judge) after deploying this revision. The single-file offline build remains the reference.
+[Open the lab](https://creditdiff.hackathon-62b.workers.dev/#judge) after deploying this revision; the offline build is authoritative.
 
-- **Judge mode:** run swapped audit → inspect event and ownership → corrected journal → export certificate.
-- **Live Testnet verification:** reread the recorded CRED ledger window, compare canonical deposit SHA-256 digests. A missing or expired RPC range is INCOMPLETE, never verified.
-- **Evidence certificate:** downloadable JSON binds the report and embedded snapshot with SHA-256. Upload it to check integrity. It is neither a signature nor independent attestation of the operator's books.
-- **Portfolio:** audit up to 20 non-overlapping scopes, including CRED vault and XLM exchange wallet. Reports remain asset-specific; no sums of unlike assets. Any failed scope blocks an aggregate CLEAN result.
-- **Stress tests:** [measured 10k–50,000 synthetic deposits](docs/STRESS.md); [exchange integration](docs/INTEGRATION.md); [market evidence](docs/MARKET.md).
+- Select an equal-amount swap, duplicate, missing credit, incorrect amount, incorrect asset, stale owner or clean journal. The real audit engine processes a deterministic synthetic journal against five recorded Stellar Testnet deposits.
+- Inspect the underlying event, compare expected and credited owner, replay the corrected sample, and export integrity-only evidence. No real ledger or funds are changed.
+- Independently verify the recorded Testnet window and expand verification hashes when needed. Expired or incomplete RPC coverage is never called verified.
+- Advanced tools keep certificate verification and up to 20 independent vault/asset scopes available, without summing unlike assets.
+- [Audit gate](docs/AUDIT_GATE.md): runnable CI example allows only CLEAN, blocks an equal-amount swap even when all balances agree.
+- [Stress tests](docs/STRESS.md): 50,000 synthetic deposits, 250/250 anomalies, zero false positives across two seeded runs; [exchange integration](docs/INTEGRATION.md), [market evidence](docs/MARKET.md).
 
 ## Try CreditDiff in 60 seconds
 
 | Option | Instructions |
 | --- | --- |
 | **Offline demo (recommended)** | Open [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) on GitHub, download the raw file, then open it in a modern browser. The animated UI and demo fixtures are embedded; no installation, wallet or connection is required for the audit. Watching the optional film opens YouTube and requires internet access. |
-| **Watch the film** | [CreditDiff Demo on YouTube](https://youtu.be/559BXl7lllo) — 60 seconds, animated story and English captions. The **Watch demo** button opens YouTube in a new tab; no video loads with the landing page. |
+| **Watch the previously published film** | [CreditDiff Demo on YouTube](https://youtu.be/559BXl7lllo) — 60 seconds, animated story and English captions. The revised 87-second cinematic film is not yet uploaded. The **Watch demo** button opens YouTube in a new tab; no video loads with the landing page. |
 | **Hosted demo** | [creditdiff.hackathon-62b.workers.dev](https://creditdiff.hackathon-62b.workers.dev) — configured Cloudflare Workers URL. Verify that it serves this revision before submission; the GitHub/offline build is the reference release. |
 | **Run from source** | Node.js 20+; run `npm ci` and `npm run demo`, then open [localhost:8000](http://localhost:8000). |
 
-1. Click **Run demo audit**. The equal-amount swap scenario returns **ISSUES**.
-2. Open **Details** on a finding to inspect the deposit, historical registry owner, credited customer, journal row and on-chain transaction reference.
-3. Click **Re-audit corrected demo**. The same recorded chain snapshot is audited again using the corrected synthetic journal; expect **CLEAN** and two resolved findings.
-4. Explore **Trace a swap** and toggle **Swapped** / **Corrected** to see the routing error visually, or open all nine demo scenarios.
+1. Click **Explore the audit**. The lab runs the equal-amount swap and shows two wrong-customer findings despite balanced totals.
+2. Expand either finding to inspect the historical owner, credited customer, journal row and Stellar transaction.
+3. Click **Replay corrected journal**. The same recorded snapshot is audited against the corrected synthetic journal: expect CLEAN, 5/5 matches.
+4. Pick another fault, or independently click **Verify on Stellar Testnet**. Advanced tools contain portfolio audit and certificate verification.
 
 ## The problem: correct balances, wrong customers
 
@@ -88,7 +89,7 @@ Credit journal CSV   → posted credits        ┘                           │
 | Planted faults, correctly classified | **225 / 225** |
 | False positives on this benchmark | **0** |
 | Equal-amount swap entries missed by customer-balance comparison | 48 / 50 |
-| Local Node.js unit/rule tests | **44 / 44 passed** |
+| Local Node.js unit/rule tests | **56 / 56 passed** |
 
 The [benchmark methodology and complete results](docs/BENCHMARK.md) explain each fault and the baseline comparisons. Every swap passes the totals check; per-customer comparison can miss same-amount swaps. These results measure performance on known synthetic faults, not production loss rates or an operator pilot.
 
@@ -130,6 +131,7 @@ npm run demo
 | --- | --- |
 | `npm run check` | ESLint, TypeScript checkJs and unit/rule tests |
 | `npm run benchmark` | Deterministic synthetic benchmark |
+| `npm run gate -- clean` / `npm run gate -- swap` | Demonstrate CI pass and block behavior |
 | `npm run build` | Build `dist/index.html` and the lightweight standalone `dist/CreditDiff_Neon_Studio.html` |
 | `npm run verify:testnet` | Re-read the recorded Testnet window via live RPC (subject to retention) |
 | `npm run fixtures` | Regenerate demo cases from the raw captures |

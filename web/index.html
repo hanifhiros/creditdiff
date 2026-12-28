@@ -16,9 +16,10 @@
     </a>
     <nav aria-label="Main">
       <a href="#example">Trace a swap</a>
-      <a href="#judge">Judge mode</a>
+      <a href="#judge">Audit Lab</a>
+      <a href="#stellar">Why Stellar</a>
       <a href="#benchmark">Benchmark</a>
-      <a id="allCases" href="#scenarios">Scenarios</a>
+
     </nav>
     <div class="utilities">
       <a class="repo" href="https://github.com/hanifhiros/creditdiff">GitHub &#8599;</a>
@@ -27,11 +28,11 @@
   </header>
   <div class="stage shell">
     <div class="pitch">
-      <div class="eyebrow"><i></i>Stellar deposit audit</div>
+      <div class="eyebrow"><i></i>Stellar Protocol 30 / Deposit attribution</div>
       <h1>Every deposit.<br>The right<br><em>customer.</em></h1>
-      <p>Swapped deposits can leave every balance looking right. CreditDiff checks each Stellar deposit against its registered owner.</p>
+      <p>The independent audit layer for Stellar’s shared deposit accounts. Catch incorrect credits even when every balance agrees.</p>
       <div class="launch">
-        <button id="quickDemo" type="button">Run demo audit <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></button>
+        <button id="quickDemo" type="button">Explore the audit <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></button>
         <a id="watch" href="https://youtu.be/559BXl7lllo" target="_blank" rel="noopener noreferrer" aria-label="Watch the 60-second demo on YouTube (opens in a new tab)"><span class="playIcon" aria-hidden="true"></span>Watch demo <small>1:00 &#8599;</small></a>
       </div>
     </div>
@@ -78,6 +79,43 @@
   </div>
   <div class="audit-link"><p>Showing 2 of 5 deposits. The other three match in both journals.</p><button type="button" id="inspectDemo">Inspect all 5 deposits <span>&#8594;</span></button></div>
 </section>
+<section class="shell stellar-section" id="stellar" aria-labelledby="stellarTitle">
+  <div><p class="kicker">Built for Stellar · CAP-0084</p><h2 id="stellarTitle">One vault.<br><em>Many customers.</em></h2><p class="lesson">Protocol 30 brings muxed contract addresses to Soroban. Funds can land in one shared vault, while every customer has a distinct deposit identity. CreditDiff verifies the ownership recorded off-chain against Stellar events.</p><a href="https://stellar.org/blog/developers/introducing-bell-protocol-30-on-stellar" target="_blank" rel="noopener noreferrer">Explore Protocol 30 ↗</a></div>
+  <div class="stellar-diagram" aria-label="Three customer identities flow into a shared vault; CreditDiff reconciles Stellar events with independent records">
+    <div class="stellar-ids"><span>W… / 1001</span><span>W… / 1002</span><span>W… / 1003</span></div>
+    <div class="stellar-connect"><i></i><i></i><i></i></div>
+    <div class="vault-node"><span class="node-dot"></span><b>Stellar shared vault</b><small>One contract · multiple identities</small></div>
+    <div class="stellar-connect one"><i></i></div>
+    <div class="stellar-inputs"><span>On-chain events</span><span>Owner registry + journal</span></div>
+    <div class="stellar-connect"><i></i><i></i></div>
+    <div class="vault-node credit-node"><b>CreditDiff</b><small>Independent attribution audit</small></div>
+  </div>
+</section>
+<section class="shell judge-panel" id="judge" aria-labelledby="judgeTitle">
+  <p class="kicker">Interactive Audit Lab</p>
+  <div class="lab-heading"><h2 id="judgeTitle">Don't take our word for it.<br><em>Run the audit.</em></h2><p class="lesson">Choose a fault, test it against real recorded Stellar Testnet deposits, and inspect what the engine actually finds. Only the sample journal is modified.</p></div>
+  <div class="lab-workspace">
+    <div id="labSteps" class="lab-steps" data-step="0"><span>01&nbsp; Choose</span><span>02&nbsp; Audit &amp; inspect</span><span>03&nbsp; Re-audit</span></div>
+    <div class="lab-control"><label for="labFault">Inject a sample journal fault<select id="labFault"></select></label><button id="labRun" class="button primary">Run fault test →</button></div>
+    <p id="labStatus" role="status" class="lab-status"></p>
+    <div class="lab-route" id="labRoute" data-state="idle" aria-hidden="true">
+      <div class="route-col"><small>EXPECTED OWNERS</small><div id="labRouteA">Delta</div><div id="labRouteB">Echo</div></div>
+      <svg viewBox="0 0 240 100" preserveAspectRatio="none"><path class="route-normal" d="M0 25H240M0 75H240"/><path class="route-cross" d="M0 25C100 25 140 75 240 75M0 75C100 75 140 25 240 25"/></svg>
+      <div class="route-col"><small>JOURNAL CREDITS</small><div id="labRouteDestA">Delta</div><div id="labRouteDestB">Echo</div></div>
+    </div>
+    <div id="labResult" hidden aria-live="polite"></div>
+    <div class="lab-actions"><button id="labFix" class="button primary" disabled>Replay corrected journal</button><button id="labExport" class="button ghost" disabled>Export evidence</button></div>
+    <div class="live-proof"><div><span class="lab-label">Independent on-chain proof</span><h3>Verify the recorded deposits</h3><div id="liveEvidence" role="status">Not verified live yet. The audit above replays recorded data.</div></div><button id="verifyChain" class="button ghost">Verify on Stellar Testnet ↗</button></div>
+  </div>
+  <details class="advanced-tools"><summary>Advanced verification tools <span>Certificate verification · portfolio audit</span></summary>
+    <div class="judge-grid">
+
+    <article><h3>Evidence integrity</h3><p>Export after an audit; independently check the report and embedded snapshot digests. Integrity only, not a signed assurance.</p><label class="button ghost">Verify certificate JSON<input hidden type="file" id="verifyCert" accept=".json,application/json"></label><p id="judgeStatus" role="status"></p><p>For private data, keep anonymized exports local.</p></article>
+    <article><h3>Multi-vault portfolio audit</h3><p>Run multiple vault and asset scopes independently; no cross-asset amount totals. Demo: CRED smart vault + XLM exchange wallet.</p><div class="judge-actions"><button class="button primary" id="batchDemo">Run portfolio demo</button><button class="button ghost" id="batchTemplate">Download template</button><label class="button ghost">Upload batch JSON<input hidden type="file" id="batchFile" accept=".json,application/json"></label><button class="button ghost" id="batchExport" disabled>Export report</button></div><div id="batchEvidence" class="judge-result" role="status">Up to 20 non-overlapping scopes.</div></article>
+  </div>
+
+  </details>
+</section>
 <section class="evidence shell" id="benchmark" aria-labelledby="benchmarkTitle">
   <div class="benchCopy">
     <p class="kicker">Synthetic benchmark &nbsp;/&nbsp; 50,000 deposit stress test</p>
@@ -94,18 +132,11 @@
     <div><span class="kicker">Seeds 7 &amp; 42</span><strong>250/250</strong><span>Classified correctly per run</span></div>
     <div><span class="kicker">Both runs</span><strong>0</strong><span>False positives per run</span></div>
   </div>
-</section>
-<section class="shell judge-panel" id="judge" aria-labelledby="judgeTitle">
-  <p class="kicker">Independent verification / Judge mode</p>
-  <h2 id="judgeTitle">From anomaly to <em>evidence.</em></h2>
-  <p class="lesson">Run the audit, inspect the transaction, replay the corrected journal and export a tamper-evident certificate. No wallet or signing needed.</p>
-  <div class="judge-actions"><button class="button primary" id="judgeStart">1. Run swapped audit</button><button class="button ghost" id="judgeInspect">2. Inspect finding</button><button class="button ghost" id="judgeFix">3. Correct &amp; re-audit</button><button class="button ghost" id="judgeCert">4. Export certificate</button></div>
-  <p id="judgeStatus" class="judge-result" role="status">Start with the recorded on-chain example.</p>
-  <div class="judge-grid">
-    <article><h3>Live Testnet verification</h3><p>Independently read the exact recorded ledger window and compare deposit SHA-256 digests. Historical RPC retention may prevent verification.</p><button class="button primary" id="verifyChain">Verify on Stellar Testnet</button><p class="judge-result" id="liveEvidence" role="status">Not verified live yet.</p></article>
-    <article><h3>Evidence certificate</h3><p>Export after an audit; independently check the report and embedded snapshot digests. Integrity only, not a signed assurance.</p><label class="button ghost">Verify certificate JSON<input hidden type="file" id="verifyCert" accept=".json,application/json"></label><p>For private data, keep anonymized exports local.</p></article>
-    <article><h3>Portfolio audit</h3><p>Run multiple vault and asset scopes independently; no cross-asset amount totals. Demo: CRED smart vault + XLM exchange wallet.</p><div class="judge-actions"><button class="button primary" id="batchDemo">Run portfolio demo</button><button class="button ghost" id="batchTemplate">Download template</button><label class="button ghost">Upload batch JSON<input hidden type="file" id="batchFile" accept=".json,application/json"></label><button class="button ghost" id="batchExport" disabled>Export report</button></div><div id="batchEvidence" class="judge-result" role="status">Up to 20 non-overlapping scopes.</div></article>
-  </div>
+<div class="benchmark-compare"><h3>Equal-amount swaps: what existing checks flag</h3>
+<div class="compare-line"><span>Aggregate balance comparison</span><div class="compare-track"><i style="--w:0%"></i></div><b>0/50</b></div>
+<div class="compare-line"><span>Per-customer balance comparison</span><div class="compare-track"><i style="--w:4%"></i></div><b>2/50</b></div>
+<div class="compare-line"><span>CreditDiff</span><div class="compare-track"><i style="--w:100%"></i></div><b>50/50</b></div>
+<small>10,000-deposit synthetic benchmark, 50 equal-amount swap entries. Balance checks only indicate gaps; they do not identify individual wrong-credit events. Synthetic results, not real operator losses.</small></div>
 </section>
 <main class="wrap"><section id="scenarios" aria-label="Demo scenarios">
     <details class="scenario-details"><summary>Explore all 9 demo scenarios</summary><div class="demo-list" id="demoList"></div></details>
