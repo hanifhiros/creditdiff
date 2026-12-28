@@ -33,7 +33,7 @@
       <p>The independent audit layer for Stellar’s shared deposit accounts. Catch incorrect credits even when every balance agrees.</p>
       <div class="launch">
         <button id="quickDemo" type="button">Explore the audit <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></button>
-        <a id="watch" href="https://youtu.be/559BXl7lllo" target="_blank" rel="noopener noreferrer" aria-label="Watch the 60-second demo on YouTube (opens in a new tab)"><span class="playIcon" aria-hidden="true"></span>Watch demo <small>1:00 &#8599;</small></a>
+        <button id="watch" type="button" aria-haspopup="dialog" aria-controls="demoFilm" data-video-id="559BXl7lllo"><span class="playIcon" aria-hidden="true"></span>Watch demo</button>
       </div>
     </div>
     <section class="theatre" aria-label="Interactive illustration of a miscredited deposit">
@@ -235,6 +235,15 @@
 </main>
 
 <dialog id="detail" class="detail" aria-labelledby="detailTitle"></dialog>
+<dialog id="demoFilm" class="demo-film" aria-labelledby="demoFilmTitle">
+  <div class="demo-film-head">
+    <h2 id="demoFilmTitle">CreditDiff demo</h2>
+    <button id="closeFilm" class="demo-film-close" type="button" aria-label="Close demo" autofocus>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div id="filmPlayer" class="demo-film-player"></div>
+</dialog>
 
 <footer class="wrap footer">
   <p>Registry and journal files are parsed in this tab and never leave it. A live audit reads data from Stellar RPC. CreditDiff cannot move funds or edit your journal.</p>

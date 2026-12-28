@@ -1,6 +1,6 @@
 /**
  * build.mjs — bundles the browser app into one self-contained dist/index.html
- * (scripts, styles and demo fixtures inlined; audit works offline and from file://; film links to YouTube).
+ * (scripts, styles and demo fixtures inlined; audit works offline and from file://; optional film loads YouTube on demand).
  *
  *   node scripts/build.mjs           production build
  *   node scripts/build.mjs --serve   rebuild on change and serve http://localhost:8000

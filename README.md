@@ -25,8 +25,8 @@ Built for **Stellar Hacks: Full Orbit** · v2.4 · Stellar Testnet prototype
 
 | Option | Instructions |
 | --- | --- |
-| **Offline demo (recommended)** | Open [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) on GitHub, download the raw file, then open it in a modern browser. The animated UI and demo fixtures are embedded; no installation, wallet or connection is required for the audit. Watching the optional film opens YouTube and requires internet access. |
-| **Watch the previously published film** | [CreditDiff Demo on YouTube](https://youtu.be/559BXl7lllo) — 60 seconds, animated story and English captions. The revised 87-second cinematic film is not yet uploaded. The **Watch demo** button opens YouTube in a new tab; no video loads with the landing page. |
+| **Offline demo (recommended)** | Open [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) on GitHub, download the raw file, then open it in a modern browser. The animated UI and demo fixtures are embedded; no installation, wallet or connection is required for the audit. Optional YouTube playback requires internet access and is intended for the hosted or localhost demo. |
+| **Watch the previously published film** | [CreditDiff Demo on YouTube](https://youtu.be/559BXl7lllo) - 60 seconds, animated story and English captions. The refined 77-second cinematic film is not yet uploaded. On the hosted page, **Watch demo** opens an in-page player with fullscreen controls; the video loads only on click. |
 | **Hosted demo** | [creditdiff.hackathon-62b.workers.dev](https://creditdiff.hackathon-62b.workers.dev) — configured Cloudflare Workers URL. Verify that it serves this revision before submission; the GitHub/offline build is the reference release. |
 | **Run from source** | Node.js 20+; run `npm ci` and `npm run demo`, then open [localhost:8000](http://localhost:8000). |
 

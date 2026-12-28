@@ -1,6 +1,7 @@
 /**
  * CreditDiff browser app. The same core as the CLI; files stay in this tab and the only
- * network traffic is the read-only RPC query for the scope's ledger window.
+ * audit network traffic is the read-only RPC query for the scope's ledger window.
+ * The optional demo iframe loads only when the viewer opens it.
  */
 import './style.css';
 import { choose as showJournal } from './flow.js';
@@ -16,6 +17,30 @@ const $ = (selector) => document.querySelector(selector);
 const form = $('#scopeForm');
 const resultsEl = $('#results');
 const dialog = $('#detail');
+
+// Load the hosted film on demand; closing removes its iframe and stops playback.
+const demoFilm = /** @type {HTMLDialogElement} */ ($('#demoFilm'));
+const watchFilm = /** @type {HTMLButtonElement} */ ($('#watch'));
+const filmPlayer = $('#filmPlayer');
+watchFilm.addEventListener('click', () => {
+  if (demoFilm.open) return;
+  const frame = document.createElement('iframe');
+  frame.title = 'CreditDiff product demo';
+  frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(watchFilm.dataset.videoId) + '?autoplay=1&playsinline=1&rel=0';
+  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  filmPlayer.replaceChildren(frame);
+  demoFilm.showModal();
+});
+$('#closeFilm').addEventListener('click', () => demoFilm.close());
+demoFilm.addEventListener('click', (event) => {
+  if (event.target === demoFilm) demoFilm.close();
+});
+demoFilm.addEventListener('close', () => {
+  filmPlayer.replaceChildren();
+  watchFilm.focus({ preventScroll: true });
+});
 
 $('#ownAudit').addEventListener('click', () => { /** @type {HTMLDetailsElement} */ ($('#setupPanel')).open = true; });
 const COLUMNS = { registry: REGISTRY_COLUMNS, journal: JOURNAL_COLUMNS };
