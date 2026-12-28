@@ -1,7 +1,7 @@
 /**
  * CreditDiff browser app. The same core as the CLI; files stay in this tab and the only
  * audit network traffic is the read-only RPC query for the scope's ledger window.
- * The optional demo iframe loads only when the viewer opens it.
+ * The optional demo film loads only when the viewer opens it.
  */
 import './style.css';
 import { choose as showJournal } from './flow.js';
@@ -18,12 +18,64 @@ const form = $('#scopeForm');
 const resultsEl = $('#results');
 const dialog = $('#detail');
 
-// Load the hosted film on demand; closing removes its iframe and stops playback.
+// Hosted pages use YouTube; file:// pages use the local MP4 instead.
+// YouTube rejects file:// embeds without an HTTP Referer (error 153).
 const demoFilm = /** @type {HTMLDialogElement} */ ($('#demoFilm'));
 const watchFilm = /** @type {HTMLButtonElement} */ ($('#watch'));
 const filmPlayer = $('#filmPlayer');
+const localFilmName = '18_CreditDiff_v2.4_Refined_Demo_720p60.mp4';
+let localFilmObjectUrl = '';
+function clearFilm() {
+  const current = filmPlayer.querySelector('video');
+  if (current) {
+    current.pause();
+    current.removeAttribute('src');
+    current.load();
+  }
+  filmPlayer.replaceChildren();
+  if (localFilmObjectUrl) {
+    URL.revokeObjectURL(localFilmObjectUrl);
+    localFilmObjectUrl = '';
+  }
+}
+function chooseLocalFilm() {
+  clearFilm();
+  const panel = document.createElement('div');
+  panel.className = 'demo-film-fallback';
+  panel.innerHTML = '<h3>Choose the demo video</h3><p>The local MP4 could not be found. Select the CreditDiff demo from your Video folder. It will play here without being uploaded.</p><label class="demo-film-select">Choose MP4<input type="file" accept="video/mp4,.mp4" aria-label="Choose CreditDiff MP4"></label>';
+  const input = panel.querySelector('input');
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    clearFilm();
+    localFilmObjectUrl = URL.createObjectURL(file);
+    playLocalFilm(localFilmObjectUrl);
+  });
+  filmPlayer.replaceChildren(panel);
+}
+function playLocalFilm(src) {
+  const video = document.createElement('video');
+  video.controls = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.preload = 'metadata';
+  video.setAttribute('aria-label', 'CreditDiff product demo');
+  video.addEventListener('error', () => {
+    if (filmPlayer.contains(video)) chooseLocalFilm();
+  }, { once: true });
+  video.src = src;
+  filmPlayer.replaceChildren(video);
+  video.play().catch(() => { /* Native controls remain available. */ });
+}
 watchFilm.addEventListener('click', () => {
   if (demoFilm.open) return;
+  demoFilm.showModal();
+  if (location.protocol === 'file:') {
+    // HTML/06*.html and the repository's dist/index.html share the same build.
+    const prefix = /\/dist\/[^/]+$/i.test(location.pathname) ? '../../../Video/' : '../Video/';
+    playLocalFilm(new URL(prefix + localFilmName, location.href).href);
+    return;
+  }
   const frame = document.createElement('iframe');
   frame.title = 'CreditDiff product demo';
   frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(watchFilm.dataset.videoId) + '?autoplay=1&playsinline=1&rel=0';
@@ -31,14 +83,13 @@ watchFilm.addEventListener('click', () => {
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   filmPlayer.replaceChildren(frame);
-  demoFilm.showModal();
 });
 $('#closeFilm').addEventListener('click', () => demoFilm.close());
 demoFilm.addEventListener('click', (event) => {
   if (event.target === demoFilm) demoFilm.close();
 });
 demoFilm.addEventListener('close', () => {
-  filmPlayer.replaceChildren();
+  clearFilm();
   watchFilm.focus({ preventScroll: true });
 });
 
