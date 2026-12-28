@@ -1,3 +1,9 @@
+# v2.3.0 — Judge evidence release
+
+- Judge mode, independent live RPC verification and integrity certificates.
+- Portfolio audits and exchange adapter.
+- Stress benchmark and public-source market evidence.
+
 # CreditDiff v2.2.0 — presentation release
 
 - A streamlined landing page, clearer sample attribution mismatch and compact audit setup.

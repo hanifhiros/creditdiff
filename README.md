@@ -4,11 +4,21 @@
 
 A read-only deposit attribution audit for Stellar. CreditDiff catches miscredited deposits that ordinary balance reconciliation can miss, using on-chain evidence, historical address ownership and the operator's credit journal.
 
-Built for **Stellar Hacks: Full Orbit** · v2.2.0 · Stellar Testnet prototype
+Built for **Stellar Hacks: Full Orbit** · v2.3 · Stellar Testnet prototype
 
 [Offline interactive demo](dist/CreditDiff_Neon_Studio.html) · [60-second animated demo (YouTube)](https://youtu.be/559BXl7lllo) · [Testnet evidence](docs/TESTNET_EVIDENCE.md) · [Benchmark](docs/BENCHMARK.md)
 
 ![CreditDiff Neon Studio landing page on desktop and mobile, with interactive orbit and wrong-owner alert](docs/neon-landing.jpg)
+
+## Judge mode & portfolio audit (v2.3)
+
+[Open live app](https://creditdiff.hackathon-62b.workers.dev/#judge) after deploying this revision. The single-file offline build remains the reference.
+
+- **Judge mode:** run swapped audit → inspect event and ownership → corrected journal → export certificate.
+- **Live Testnet verification:** reread the recorded CRED ledger window, compare canonical deposit SHA-256 digests. A missing or expired RPC range is INCOMPLETE, never verified.
+- **Evidence certificate:** downloadable JSON binds the report and embedded snapshot with SHA-256. Upload it to check integrity. It is neither a signature nor independent attestation of the operator's books.
+- **Portfolio:** audit up to 20 non-overlapping scopes, including CRED vault and XLM exchange wallet. Reports remain asset-specific; no sums of unlike assets. Any failed scope blocks an aggregate CLEAN result.
+- **Stress tests:** [measured 10k–49,975 synthetic deposits](docs/STRESS.md); [exchange integration](docs/INTEGRATION.md); [market evidence](docs/MARKET.md).
 
 ## Try CreditDiff in 60 seconds
 

@@ -88,3 +88,11 @@ npm run seed:testnet   # new accounts, asset, vault, deposits; rewrites fixtures
 npm run fixtures       # rebuild the demo scopes and journals from the new captures
 npm test
 ```
+
+## v2.3 independent live verification (28 December 2026)
+
+A fresh read of the recorded CRED ledger scope via Stellar Testnet RPC returned five deposits, complete coverage, zero missing ranges and zero decode errors. The canonical sorted deposit SHA-256 matched the recorded deposit SHA-256:
+
+`5a6c988c0be0c88d2104f4b9baadb15e319ee7893846e8d6a6223307f4aaf02b`
+
+This confirms the recorded on-chain deposit set at the time of this check. It does not validate the synthetic owner registry or journal. RPC retention can expire; subsequent reads may return INCOMPLETE or unavailable. The Judge Mode UI and compareLive tests enforce the distinction.

@@ -3,3 +3,6 @@ dist/
 creditdiff-report.json
 creditdiff-report.csv
 contracts/vault/target/
+
+exchange-batch.json
+exchange-report.json

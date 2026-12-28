@@ -722,3 +722,6 @@ main.wrap{border-top:1px solid var(--border)}
 
 
 .footer{padding-block:34px 46px;line-height:1.65}.evidence .meter{letter-spacing:.045em}
+
+/* Judge mode — same CreditDiff neon palette */
+.judge-panel{padding:72px 0;border-top:1px solid #31382e}.judge-panel h2{font-size:clamp(32px,4vw,58px);line-height:1.05;margin:12px 0;color:#f0f3ee}.judge-panel h2 em{color:#c2fc38;font-style:normal}.judge-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.judge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}.judge-grid article{background:#141a15;border:1px solid #303a2d;border-radius:16px;padding:20px;min-width:0}.judge-grid h3{color:#d8f6a0;font-size:19px}.judge-grid p{color:#aab6a7;line-height:1.55}.judge-result{padding:12px;border-left:2px solid #c2fc38;background:#141a15;overflow-wrap:anywhere;color:#e0e8da;font-size:14px}.judge-grid code{font-size:11px}.judge-grid .button{white-space:normal}.judge-grid label{cursor:pointer}@media(max-width:850px){.judge-grid{grid-template-columns:1fr}.judge-panel{padding:45px 0}}

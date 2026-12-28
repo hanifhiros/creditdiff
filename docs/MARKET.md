@@ -78,3 +78,17 @@ reconciliation team, and new Soroban vault platforms that want an independent ch
 
 Run the interviews with [interviews/README.md](interviews/README.md) and log them in
 [interviews/LOG.md](interviews/LOG.md). Use the ready-to-run [pilot kit](pilot/README.md) for a short paired evaluation. No interviews or pilots have been claimed as completed.
+
+
+## Public-source validation update (28 December 2026)
+
+| Source | Confirmed observation | Implication (not customer validation) |
+|---|---|---|
+| [Stellar developer guide](https://developers.stellar.org/docs/build/guides/transactions/pooled-accounts-muxed-accounts-memos) | Custodial operators commonly pool addresses and map deposits to internal users with memos or muxed accounts. | Independent attribution reconciliation is a relevant control. |
+| [Kraken XLM memo guide](https://support.kraken.com/articles/360000184543-memo-for-stellar-lumens-xlm-deposits) | Shared XLM address, numeric memos, delayed credit when missing; M-address support also exists. | Both classic and muxed flows merit testing. |
+| [Coinbase tag/memo guide](https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/destination-tag-memo-faq) | Distinct customer routing is required for shared addresses; invalid tags can delay or prevent credit. | On-chain finality is separate from correct internal booking. |
+| [Kraken recovery guide](https://support.kraken.com/in/articles/crypto-assets-deposit-recovery) | Deposit recovery includes wrong or missing tags and manually handled hot-wallet deposits. | A structured audit trail may reduce investigation effort. |
+
+These sources establish routing and recovery risk; they do **not** establish incidence of equal-amount swaps, market size, willingness to pay or actual product adoption. CreditDiff's planted swap scenario demonstrates a plausible detection gap, not a documented incident at these companies.
+
+Hypothetical operational model: if a team spends 20 minutes per investigation and performs 30 investigations per month, that is 10 staff-hours/month. If an audit reduced each to 5 minutes, the modeled savings would be 7.5 hours/month. Inputs are illustrative only; measure actual resolution time in a pilot. No revenue, customer or adoption claim.

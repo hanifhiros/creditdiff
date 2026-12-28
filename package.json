@@ -1,6 +1,6 @@
 {
   "name": "creditdiff",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Deposit attribution audit for muxed (W\u2026) Stellar transfers: chain events, an owner registry and the credit journal, checked row by row",
   "type": "module",
   "license": "MIT",

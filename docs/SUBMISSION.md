@@ -29,3 +29,7 @@ Real Testnet IDs and transactions are recorded in [TESTNET_EVIDENCE.md](TESTNET_
 ## Limitations
 
 An audit can only establish correctness within its selected scope and input data. Saved snapshots are not signed or authenticated independently. Live reading confirms chain evidence, subject to RPC retention and availability. Registry independence is an operational prerequisite. No custody or automatic balance changes are performed. Pseudonymized customer references do not remove identifiers embedded in arbitrary row IDs, filenames or free text; inspect exports before sharing.
+
+
+### v2.3 judge-facing enhancements
+Judge mode walks through swapped attribution, transaction evidence, corrected replay and a locally verified SHA-256 evidence certificate. Independent live RPC verification compares canonical deposits and reports unavailable/incomplete coverage honestly. Portfolio mode checks separate CRED and XLM scopes without combining asset values. An exchange adapter and repeatable stress tests extend the existing proof. No completed operator interviews or commercial adoption are claimed.

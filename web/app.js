@@ -9,6 +9,7 @@ import { readSnapshot, RPC_URLS } from '../src/reader/rpc.js';
 import { SCENARIOS, DEMO_SCOPE } from './demo.js';
 import { html, CODE_INFO } from './format.js';
 import * as view from './view.js';
+import { setupJudge } from './judge.js';
 
 const $ = (selector) => document.querySelector(selector);
 const form = $('#scopeForm');
@@ -297,7 +298,7 @@ function launchScenario(id, corrected = false, showAll = false) {
   setFile('registry', scenario.registry);
   setFile('journal', corrected && scenario.fixed ? scenario.fixed : scenario.journal);
   renderSourceNote();
-  run({ showAll });
+  return run({ showAll });
 }
 $('#demoList').addEventListener('click', (e) => launchScenario(e.target.closest('[data-demo]')?.dataset.demo));
 $('#quickDemo').addEventListener('click', () => launchScenario('equal'));
@@ -307,3 +308,17 @@ $('#inspectDemo').addEventListener('click', () => {
 
 fillScope(DEMO_SCOPE);
 renderSourceNote();
+
+setupJudge({
+  launch: launchScenario,
+  getReport: () => state.report,
+  getExport: () => state.report ? (state.anonymize ? redact(state.report) : state.report) : null,
+  download,
+  inspect: ref => { if (ref) openDetail(ref); },
+  rerun: async () => {
+    if (state.scenario?.id !== 'equal') return launchScenario('equal', true);
+    showJournal(true);
+    setFile('journal', state.scenario.fixed);
+    return run({ previous: state.report });
+  },
+});

@@ -16,6 +16,7 @@
     </a>
     <nav aria-label="Main">
       <a href="#example">Trace a swap</a>
+      <a href="#judge">Judge mode</a>
       <a href="#benchmark">Benchmark</a>
       <a id="allCases" href="#scenarios">Scenarios</a>
     </nav>
@@ -87,6 +88,18 @@
   <div class="matrix">
     <div class="pixels" aria-hidden="true"></div>
     <div class="meter"><div><strong><span id="matchedCount">225</span><span> / 225</span></strong>Errors classified correctly</div><div><strong>0</strong>False positives</div></div>
+  </div>
+</section>
+<section class="shell judge-panel" id="judge" aria-labelledby="judgeTitle">
+  <p class="kicker">Independent verification / Judge mode</p>
+  <h2 id="judgeTitle">From anomaly to <em>evidence.</em></h2>
+  <p class="lesson">Run the audit, inspect the transaction, replay the corrected journal and export a tamper-evident certificate. No wallet or signing needed.</p>
+  <div class="judge-actions"><button class="button primary" id="judgeStart">1. Run swapped audit</button><button class="button ghost" id="judgeInspect">2. Inspect finding</button><button class="button ghost" id="judgeFix">3. Correct &amp; re-audit</button><button class="button ghost" id="judgeCert">4. Export certificate</button></div>
+  <p id="judgeStatus" class="judge-result" role="status">Start with the recorded on-chain example.</p>
+  <div class="judge-grid">
+    <article><h3>Live Testnet verification</h3><p>Independently read the exact recorded ledger window and compare deposit SHA-256 digests. Historical RPC retention may prevent verification.</p><button class="button primary" id="verifyChain">Verify on Stellar Testnet</button><p class="judge-result" id="liveEvidence" role="status">Not verified live yet.</p></article>
+    <article><h3>Evidence certificate</h3><p>Export after an audit; independently check the report and embedded snapshot digests. Integrity only, not a signed assurance.</p><label class="button ghost">Verify certificate JSON<input hidden type="file" id="verifyCert" accept=".json,application/json"></label><p>For private data, keep anonymized exports local.</p></article>
+    <article><h3>Portfolio audit</h3><p>Run multiple vault and asset scopes independently; no cross-asset amount totals. Demo: CRED smart vault + XLM exchange wallet.</p><div class="judge-actions"><button class="button primary" id="batchDemo">Run portfolio demo</button><button class="button ghost" id="batchTemplate">Download template</button><label class="button ghost">Upload batch JSON<input hidden type="file" id="batchFile" accept=".json,application/json"></label><button class="button ghost" id="batchExport" disabled>Export report</button></div><div id="batchEvidence" class="judge-result" role="status">Up to 20 non-overlapping scopes.</div></article>
   </div>
 </section>
 <main class="wrap"><section id="scenarios" aria-label="Demo scenarios">
