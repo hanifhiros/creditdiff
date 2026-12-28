@@ -4,7 +4,7 @@
  * The optional demo film loads only when the viewer opens it.
  */
 import './style.css';
-import { choose as showJournal } from './flow.js';
+import { choose as showJournal, setFilmMode } from './flow.js';
 import { parseScope, checkSnapshot, runAudit, redact, reportToCsv, readCsv, REGISTRY_COLUMNS, JOURNAL_COLUMNS } from '../src/core/index.js';
 import { readSnapshot, RPC_URLS } from '../src/reader/rpc.js';
 import { SCENARIOS, DEMO_SCOPE } from './demo.js';
@@ -70,6 +70,8 @@ function playLocalFilm(src) {
 watchFilm.addEventListener('click', () => {
   if (demoFilm.open) return;
   demoFilm.showModal();
+  setFilmMode(true);
+  document.body.classList.add('film-open');
   if (location.protocol === 'file:') {
     // HTML/06*.html and the repository's dist/index.html share the same build.
     const prefix = /\/dist\/[^/]+$/i.test(location.pathname) ? '../../../Video/' : '../Video/';
@@ -90,6 +92,8 @@ demoFilm.addEventListener('click', (event) => {
 });
 demoFilm.addEventListener('close', () => {
   clearFilm();
+  document.body.classList.remove('film-open');
+  setFilmMode(false);
   watchFilm.focus({ preventScroll: true });
 });
 

@@ -6,6 +6,7 @@ const smallScreen=matchMedia('(max-width:740px)');
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const tau = Math.PI * 2, {sin, cos, min, max} = Math;
 let paused = media.matches, target = 1, cross = 1, clock = 0, last = 0, raf = 0;
+let filmMode = false;
 let heroVisible = true, exampleVisible = false, width = 0, height = 0;
 let aimX = .5, aimY = .5, mx = .5, my = .5, influence = 0, hovering = false;
 const clip = x => min(1, max(0,x));
@@ -82,7 +83,7 @@ function resize(){
   }
   width=near.clientWidth;height=near.clientHeight;
   flag.style.left='';
-  paint(true);
+  if(!filmMode)paint(true);
 }
 // A machined token. Cache the engraved face separately from its projected edge.
 function engravedFace() {
@@ -385,7 +386,7 @@ function paint(all=false){
 }
 function frame(now){
   raf=0;
-  if(paused||(!heroVisible&&!exampleVisible)||document.hidden)return;
+  if(filmMode||paused||(!heroVisible&&!exampleVisible)||document.hidden)return;
   if(now-last<14){raf=requestAnimationFrame(frame);return;}
   const dt=min((now-last)/1000,.05);last=now;clock+=dt;
   mx+=(aimX-mx)*dt*5;my+=(aimY-my)*dt*5;
@@ -399,9 +400,24 @@ function play(){
   el('top').classList.toggle('still',paused);
   toggle.setAttribute('aria-label',paused?'Play animation':'Pause animation');
   el('replay').hidden=paused;
+  if(filmMode)return;
   if(paused)updateTrace(0);
   paint(true);
   if(!raf&&!paused&&(heroVisible||exampleVisible)&&!document.hidden)raf=requestAnimationFrame(frame);
+}
+// Give the video decoder/compositor the rendering budget while the film is open.
+export function setFilmMode(active){
+  if(filmMode===active)return;
+  filmMode=active;
+  if(active){
+    cancelAnimationFrame(raf);raf=0;
+    cancelAnimationFrame(countRaf);countRaf=0;
+    anim=0;
+  }else{
+    last=performance.now();
+    play();
+    if(started&&progress<1&&!countRaf)countRaf=requestAnimationFrame(countFrame);
+  }
 }
 export function choose(correct){
   firstVisit=false;
@@ -441,7 +457,7 @@ resize();play();
 // The fixed benchmark is distinct from the result of a user's current audit.
 const board=el('benchmark'),pixels=board.querySelector('.pixels');
 const dots=Array.from({length:225},()=>pixels.appendChild(document.createElement('i')));
-let anim=0,prior=0,started=false,progress=0;
+let anim=0,prior=0,started=false,progress=0,countRaf=0;
 function showCount(value){
   const n=Math.round(value*225);
   if(n===prior&&el('matchedCount').textContent===String(n))return;
@@ -449,14 +465,16 @@ function showCount(value){
   prior=n;el('matchedCount').textContent=String(n);
 }
 function countFrame(now){
-  if(paused||media.matches){showCount(1);return;}
-  if(!anim)anim=now;
+  countRaf=0;
+  if(filmMode)return;
+  if(paused||media.matches){progress=1;showCount(1);return;}
+  if(!anim)anim=now-progress*2050;
   progress=clip((now-anim)/2050);
   showCount(progress*progress*(3-2*progress));
-  if(progress<1)requestAnimationFrame(countFrame);
+  if(progress<1)countRaf=requestAnimationFrame(countFrame);
 }
 new IntersectionObserver(([entry],obs)=>{
   if(!entry.isIntersecting||started)return;
-  started=true;obs.disconnect();requestAnimationFrame(countFrame);
+  started=true;obs.disconnect();if(!filmMode)countRaf=requestAnimationFrame(countFrame);
 },{threshold:.22}).observe(pixels);
 showCount(0);
