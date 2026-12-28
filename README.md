@@ -6,7 +6,7 @@ A read-only deposit attribution audit for Stellar. CreditDiff catches miscredite
 
 Built for **Stellar Hacks: Full Orbit** · v2.4 · Stellar Testnet prototype
 
-[Offline interactive demo](dist/CreditDiff_Neon_Studio.html) · [60-second animated demo (YouTube)](https://youtu.be/559BXl7lllo) · [Testnet evidence](docs/TESTNET_EVIDENCE.md) · [Benchmark](docs/BENCHMARK.md)
+[Offline interactive demo](dist/CreditDiff_Neon_Studio.html) · [77-second animated demo (YouTube)](https://youtu.be/W7oQy0kzkxo) · [Testnet evidence](docs/TESTNET_EVIDENCE.md) · [Benchmark](docs/BENCHMARK.md)
 
 ![CreditDiff Neon Studio landing page on desktop and mobile, with interactive orbit and wrong-owner alert](docs/neon-landing.jpg)
 
@@ -21,12 +21,12 @@ Built for **Stellar Hacks: Full Orbit** · v2.4 · Stellar Testnet prototype
 - [Audit gate](docs/AUDIT_GATE.md): runnable CI example allows only CLEAN, blocks an equal-amount swap even when all balances agree.
 - [Stress tests](docs/STRESS.md): 50,000 synthetic deposits, 250/250 anomalies, zero false positives across two seeded runs; [exchange integration](docs/INTEGRATION.md), [market evidence](docs/MARKET.md).
 
-## Try CreditDiff in 60 seconds
+## Try CreditDiff
 
 | Option | Instructions |
 | --- | --- |
-| **Offline demo (recommended)** | Open [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) on GitHub, download the raw file, then open it in a modern browser. The animated UI and demo fixtures are embedded; no installation, wallet or connection is required for the audit. Local HTML plays the companion MP4 from the Video folder on demand, or prompts you to choose the file if it is missing. No video is uploaded. |
-| **Watch the previously published film** | [CreditDiff Demo on YouTube](https://youtu.be/559BXl7lllo) - 60 seconds, animated story and English captions. The refined 77-second cinematic film is not yet uploaded. On the hosted page, **Watch demo** opens an in-page player with fullscreen controls; the video loads only on click. |
+| **Offline demo (recommended)** | Open [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) on GitHub, download the raw file, then open it in a modern browser. The animated UI and demo fixtures are embedded; no installation, wallet or connection is required for the audit. Local HTML plays the companion MP4 from the Video folder on demand, or prompts you to choose the file if it is missing. No MP4 is bundled in the repository. |
+| **Watch the final demo film** | [CreditDiff Demo on YouTube](https://youtu.be/W7oQy0kzkxo) - 77 seconds, animated story and English captions (4K UHD, 60 fps source). On the hosted page, **Watch demo** opens an in-page player with fullscreen controls; the video loads only on click. |
 | **Hosted demo** | [creditdiff.hackathon-62b.workers.dev](https://creditdiff.hackathon-62b.workers.dev) — configured Cloudflare Workers URL. Verify that it serves this revision before submission; the GitHub/offline build is the reference release. |
 | **Run from source** | Node.js 20+; run `npm ci` and `npm run demo`, then open [localhost:8000](http://localhost:8000). |
 

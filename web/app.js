@@ -23,7 +23,13 @@ const dialog = $('#detail');
 const demoFilm = /** @type {HTMLDialogElement} */ ($('#demoFilm'));
 const watchFilm = /** @type {HTMLButtonElement} */ ($('#watch'));
 const filmPlayer = $('#filmPlayer');
-const localFilmName = '18_CreditDiff_v2.4_Refined_Demo_720p60.mp4';
+const filmExternal = /** @type {HTMLAnchorElement} */ ($('#filmExternal'));
+filmExternal.href = 'https://youtu.be/' + encodeURIComponent(watchFilm.dataset.videoId);
+const motionObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.classList.toggle('motion-offscreen', !entry.isIntersecting);
+}, { rootMargin: '150px' });
+for (const section of document.querySelectorAll('#stellar,#judge,#benchmark')) motionObserver.observe(section);
+const localFilmName = '20_CreditDiff_v2.4_Judge_Cut_720p60.mp4';
 let localFilmObjectUrl = '';
 function clearFilm() {
   const current = filmPlayer.querySelector('video');
@@ -72,8 +78,10 @@ watchFilm.addEventListener('click', () => {
   demoFilm.showModal();
   setFilmMode(true);
   document.body.classList.add('film-open');
+  filmExternal.hidden = location.protocol === 'file:';
+  filmExternal.parentElement.hidden = filmExternal.hidden;
   if (location.protocol === 'file:') {
-    // HTML/06*.html and the repository's dist/index.html share the same build.
+    // HTML/*.html and the repository's dist/index.html share the same build.
     const prefix = /\/dist\/[^/]+$/i.test(location.pathname) ? '../../../Video/' : '../Video/';
     playLocalFilm(new URL(prefix + localFilmName, location.href).href);
     return;
@@ -230,7 +238,7 @@ function showError(message) {
 }
 function setBusy(busy) {
   state.busy = busy;
-  for (const el of /** @type {NodeListOf<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>} */ (document.querySelectorAll('button, input, select'))) {
+  for (const el of /** @type {NodeListOf<HTMLInputElement | HTMLButtonElement | HTMLSelectElement>} */ (document.querySelectorAll('main button, main input, main select, #inspectDemo'))) {
     if (el.id !== 'cancelBtn' && el.id !== 'cancelLive') el.disabled = busy;
   }
 }
@@ -354,8 +362,12 @@ dialog.addEventListener('click', async (e) => {
   if (e.target === dialog) dialog.close(); // backdrop
   const copy = e.target.closest('[data-copy]');
   if (copy) {
-    await navigator.clipboard.writeText(copy.dataset.copy);
-    copy.textContent = 'Copied';
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy);
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Select and copy manually';
+    }
   }
 });
 

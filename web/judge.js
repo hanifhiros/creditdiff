@@ -15,13 +15,26 @@ export function setupJudge({ download }) {
     try{const file=input.files[0];if(!file)return;if(file.size>40_000_000)throw new Error('Certificate too large');const cert=JSON.parse(await file.text());show(await verifyCertificate(cert)?'Integrity checks passed. Independent on-chain verification is still required.':'Certificate invalid or changed.');}catch(err){show('Cannot verify: '+err.message);}finally{input.value='';}
   });
   btn.addEventListener('click',async()=>{
-    btn.disabled=true;live.textContent='Reading the original ledger window from Stellar Testnet…';
+    btn.disabled=true;btn.textContent='Verifying…';live.dataset.state='pending';live.textContent='Reading the original ledger window from Stellar Testnet…';
     try{
       const scope=parseScope(demo.scope);
       const fresh=await readSnapshot(scope,{signal:AbortSignal.timeout(25000)});
       const result=await compareLive(scope,demo.snapshot,fresh);
-      live.innerHTML=html`<strong>${result.status}</strong> · ${result.observedCount}/${result.expectedCount} deposits. ${result.status==='VERIFIED'?'Live data matches the recorded deposits.':result.status==='INCOMPLETE'?'Coverage incomplete (retention, RPC or decoding); use snapshot replay, not a live verification claim.':'Live deposits differ; investigate before relying on the snapshot.'}<details class="proof-digests"><summary>Show verification hashes</summary>Recorded: <code>${result.expected}</code><br>Live: <code>${result.observed}</code></details>`;
-    }catch(err){live.textContent='LIVE UNAVAILABLE — '+err.message+'. Recorded demo remains available; no verification is claimed.';}finally{btn.disabled=false;}
+      live.dataset.state=result.status;
+      const note=result.status==='VERIFIED'?'Live data matches the recorded deposits.'
+        :result.status==='INCOMPLETE'?'The RPC did not return the entire ledger window. The recorded demo is still available.'
+        :'The live deposits differ from the recorded sample.';
+      live.innerHTML=html`<strong>${result.status}</strong> · ${result.observedCount}/${result.expectedCount} deposits. ${note}
+        <details class="proof-digests"><summary>Show verification details</summary>
+        Ledgers ${scope.ledger_start}–${scope.ledger_end}<br>
+        Recorded SHA-256 <code>${result.expected}</code>Live SHA-256 <code>${result.observed}</code></details>`;
+    }catch(err){
+      live.dataset.state='unavailable';
+      live.textContent='Live verification unavailable. '+(err.name==='TimeoutError'?'The request timed out.':err.message)+' You can still run the recorded demo.';
+    }finally{
+      btn.textContent=live.dataset.state==='VERIFIED'?'Verify again':'Retry verification';
+      btn.disabled=false;
+    }
   });
   const example=()=>['equal','exchange'].map(id=>{
     const s=SCENARIOS.find(x=>x.id===id);

@@ -89,9 +89,11 @@ async function withRetry(fn, signal) {
 async function readChunk(call, filters, from, to, seen, limit) {
   /** @type {{ startLedger?: number, endLedger?: number, filters: object[], pagination: { limit: number, cursor?: string } }} */
   let params = { startLedger: from, endLedger: to + 1, filters, pagination: { limit } };
+  const cursors = new Set();
   for (let pages = 1; ; pages++) {
     const res = await call('getEvents', params);
-    const events = res.events ?? [];
+    const events = res.events;
+    if (!Array.isArray(events)) throw new Error('Invalid getEvents page: missing event list');
     for (const evt of events) {
       if (evt.ledger > to) return pages;
       const body = JSON.stringify([evt.ledger, evt.txHash, evt.contractId, evt.topic, evt.value]);
@@ -99,7 +101,12 @@ async function readChunk(call, filters, from, to, seen, limit) {
       seen.set(evt.id, { evt, body });
     }
     if (events.length < limit) return pages;
-    params = { filters, pagination: { cursor: res.cursor ?? events.at(-1).id, limit } };
+    const cursor = res.cursor ?? events.at(-1).id;
+    if (typeof cursor !== 'string' || !cursor || cursors.has(cursor)) {
+      throw new Error('Invalid or repeated getEvents cursor');
+    }
+    cursors.add(cursor);
+    params = { filters, pagination: { cursor, limit } };
   }
 }
 
@@ -118,6 +125,10 @@ export async function readSnapshot(scope, { rpcUrl = RPC_URLS[scope.network], si
     throw new Error(`${rpcUrl} serves "${passphrase}", but the scope is ${scope.network}`);
   }
   const { oldestLedger, latestLedger } = await call('getHealth');
+  if (!Number.isSafeInteger(oldestLedger) || !Number.isSafeInteger(latestLedger) ||
+      oldestLedger < 0 || latestLedger < oldestLedger) {
+    throw new Error('Invalid ledger range from getHealth');
+  }
 
   const { ledger_start: L, ledger_end: H } = scope;
   const missing = [];

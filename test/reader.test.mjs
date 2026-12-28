@@ -49,9 +49,9 @@ test('an undecodable credit event makes the snapshot incomplete', () => {
 
 /**
  * Fake RPC serving CAPTURE; `fail(method, params, n)` may throw to simulate outages.
- * @param {{ oldest?: number, latest?: number, passphrase?: string, events?: any[], fail?: (method: string, params: any, n: number) => void }} [options]
+ * @param {{ oldest?: number, latest?: number, passphrase?: string, events?: any[], page?: () => object, fail?: (method: string, params: any, n: number) => void }} [options]
  */
-function fakeRpc({ oldest = SCOPE.ledger_start - 1000, latest = SCOPE.ledger_end + 1000, passphrase = PASSPHRASES.testnet, events = CAPTURE, fail } = {}) {
+function fakeRpc({ oldest = SCOPE.ledger_start - 1000, latest = SCOPE.ledger_end + 1000, passphrase = PASSPHRASES.testnet, events = CAPTURE, page: overridePage, fail } = {}) {
   const calls = [];
   /** @type {any} */
   const fetch = async (_url, init) => {
@@ -62,6 +62,7 @@ function fakeRpc({ oldest = SCOPE.ledger_start - 1000, latest = SCOPE.ledger_end
       getNetwork: () => ({ passphrase }),
       getHealth: () => ({ status: 'healthy', oldestLedger: oldest, latestLedger: latest }),
       getEvents: () => {
+        if (overridePage) return overridePage();
         const after = params.pagination.cursor;
         const pool = after
           ? events.filter((e) => e.id > after)
@@ -121,4 +122,28 @@ test('can be cancelled', async () => {
   const controller = new AbortController();
   const rpc = fakeRpc({ fail: (m) => { if (m === 'getEvents') { controller.abort(new Error('cancelled')); throw new Error('aborted'); } } });
   await assert.rejects(readSnapshot(SCOPE, { rpcUrl: 'x', fetch: rpc.fetch, signal: controller.signal }), /cancelled|aborted/);
+});
+
+test('rejects missing or reversed RPC ledger bounds before reading events', async () => {
+  for (const options of [{ oldest: NaN }, { oldest: 10, latest: 9 }]) {
+    const rpc = fakeRpc(options);
+    await assert.rejects(readSnapshot(SCOPE, rpc), /Invalid ledger range/);
+    assert.equal(rpc.calls.length, 2);
+  }
+});
+
+test('a malformed page cannot be interpreted as an empty ledger window', async () => {
+  const rpc = fakeRpc({ page: () => ({}) });
+  const snapshot = await readSnapshot(SCOPE, rpc);
+  assert.equal(snapshot.complete, false);
+  assert.match(snapshot.missing[0].reason, /missing event list/);
+});
+
+test('a repeated pagination cursor ends the read as incomplete', async () => {
+  let n = 0;
+  const rpc = fakeRpc({ page: () => (++n > 2 ? { events: [] } : { events: [CAPTURE[1]], cursor: 'same' }) });
+  const snapshot = await readSnapshot(SCOPE, { ...rpc, pageLimit: 1 });
+  assert.equal(n, 2);
+  assert.equal(snapshot.complete, false);
+  assert.match(snapshot.missing[0].reason, /repeated getEvents cursor/);
 });

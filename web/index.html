@@ -16,8 +16,8 @@
     </a>
     <nav aria-label="Main">
       <a href="#example">Trace a swap</a>
-      <a href="#judge">Audit Lab</a>
       <a href="#stellar">Why Stellar</a>
+      <a href="#judge">Audit Lab</a>
       <a href="#benchmark">Benchmark</a>
 
     </nav>
@@ -30,10 +30,10 @@
     <div class="pitch">
       <div class="eyebrow"><i></i>Stellar Protocol 30 / Deposit attribution</div>
       <h1>Every deposit.<br>The right<br><em>customer.</em></h1>
-      <p>The independent audit layer for Stellar’s shared deposit accounts. Catch incorrect credits even when every balance agrees.</p>
+      <p>CreditDiff helps exchanges and payment teams catch Stellar deposits credited to the wrong customer, even when balances match.</p>
       <div class="launch">
-        <button id="quickDemo" type="button">Explore the audit <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></button>
-        <button id="watch" type="button" aria-haspopup="dialog" aria-controls="demoFilm" data-video-id="559BXl7lllo"><span class="playIcon" aria-hidden="true"></span>Watch demo</button>
+        <button id="quickDemo" type="button">Run sample audit <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg></button>
+        <button id="watch" type="button" aria-haspopup="dialog" aria-controls="demoFilm" data-video-id="W7oQy0kzkxo"><span class="playIcon" aria-hidden="true"></span>Watch demo</button>
       </div>
     </div>
     <section class="theatre" aria-label="Interactive illustration of a miscredited deposit">
@@ -47,7 +47,7 @@
   <div class="rail shell">
     <a href="#example"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12H21M13 4l8 8-8 8"/></svg> Trace a swap</a>
     <span class="railLine"></span>
-    <span class="note">Read-only <i></i> Runs in your browser</span>
+    <span class="note">Read-only <i></i> No wallet needed</span>
     <button id="motion" type="button" aria-label="Pause animation"><span></span></button>
   </div>
 </div>
@@ -56,7 +56,7 @@
     <div>
       <p class="kicker">Stellar Testnet / Sample journal</p>
       <h2 id="how">Same amount. <em>Different owners.</em></h2>
-      <p class="lesson">Delta and Echo each deposited 200 CRED. Their entries were swapped, but both balances still look right. Switch journals to see who got each deposit.</p>
+      <p class="lesson">Delta and Echo each deposited 200 CRED. Swap their credits and both balances still look right. Follow each deposit to see who received it.</p>
     </div>
     <div class="switcher" role="group" aria-label="Compare journal versions">
       <button type="button" aria-pressed="true" id="swapped"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M1 4 C12 4 12 16 22 16 M1 16 C12 16 12 4 22 4 M18 1 L22 4 18 7 M18 13 L22 16 18 19"/></svg>Swapped</button>
@@ -80,7 +80,7 @@
   <div class="audit-link"><p>Showing 2 of 5 deposits. The other three match in both journals.</p><button type="button" id="inspectDemo">Inspect all 5 deposits <span>&#8594;</span></button></div>
 </section>
 <section class="shell stellar-section" id="stellar" aria-labelledby="stellarTitle">
-  <div><p class="kicker">Built for Stellar · CAP-0084</p><h2 id="stellarTitle">One vault.<br><em>Many customers.</em></h2><p class="lesson">Protocol 30 brings muxed contract addresses to Soroban. Funds can land in one shared vault, while every customer has a distinct deposit identity. CreditDiff verifies the ownership recorded off-chain against Stellar events.</p><a href="https://stellar.org/blog/developers/introducing-bell-protocol-30-on-stellar" target="_blank" rel="noopener noreferrer">Explore Protocol 30 ↗</a></div>
+  <div><p class="kicker">Built for Stellar · CAP-0084</p><h2 id="stellarTitle">One vault.<br><em>Many customers.</em></h2><p class="lesson">Stellar Protocol 30 lets one Soroban vault receive deposits under distinct customer IDs. CreditDiff checks each ID against the owner at deposit time and the customer credited in the journal.</p><a href="https://stellar.org/blog/developers/introducing-bell-protocol-30-on-stellar" target="_blank" rel="noopener noreferrer">Explore Protocol 30 ↗</a></div>
   <div class="stellar-diagram" aria-label="Three customer identities flow into a shared vault; CreditDiff reconciles Stellar events with independent records">
     <div class="stellar-ids"><span>W… / 1001</span><span>W… / 1002</span><span>W… / 1003</span></div>
     <div class="stellar-connect"><i></i><i></i><i></i></div>
@@ -93,53 +93,78 @@
 </section>
 <section class="shell judge-panel" id="judge" aria-labelledby="judgeTitle">
   <p class="kicker">Interactive Audit Lab</p>
-  <div class="lab-heading"><h2 id="judgeTitle">Don't take our word for it.<br><em>Run the audit.</em></h2><p class="lesson">Choose a fault, test it against real recorded Stellar Testnet deposits, and inspect what the engine actually finds. Only the sample journal is modified.</p></div>
+  <div class="lab-heading"><h2 id="judgeTitle" tabindex="-1">Audit <em>five deposits.</em></h2><p class="lesson">Test a sample journal against recorded Stellar Testnet events. Inspect a finding, then replay the correction without moving funds.</p></div>
   <div class="lab-workspace">
-    <div id="labSteps" class="lab-steps" data-step="0"><span>01&nbsp; Choose</span><span>02&nbsp; Audit &amp; inspect</span><span>03&nbsp; Re-audit</span></div>
-    <div class="lab-control"><label for="labFault">Inject a sample journal fault<select id="labFault"></select></label><button id="labRun" class="button primary">Run fault test →</button></div>
-    <p id="labStatus" role="status" class="lab-status"></p>
-    <div class="lab-route" id="labRoute" data-state="idle" aria-hidden="true">
-      <div class="route-col"><small>EXPECTED OWNERS</small><div id="labRouteA">Delta</div><div id="labRouteB">Echo</div></div>
-      <svg viewBox="0 0 240 100" preserveAspectRatio="none"><path class="route-normal" d="M0 25H240M0 75H240"/><path class="route-cross" d="M0 25C100 25 140 75 240 75M0 75C100 75 140 25 240 25"/></svg>
-      <div class="route-col"><small>JOURNAL CREDITS</small><div id="labRouteDestA">Delta</div><div id="labRouteDestB">Echo</div></div>
+    <div class="lab-grid">
+      <div class="lab-input">
+        <div class="lab-control">
+          <label for="labFault">Sample journal<select id="labFault"></select></label>
+          <button id="labRun" type="button" class="button primary">Run audit &#8594;</button>
+        </div>
+        <p id="labStatus" role="status" class="lab-status"></p>
+        <div class="lab-route" id="labRoute" data-state="idle" aria-hidden="true" hidden>
+          <div class="route-col"><small>Owner</small><div>Delta</div><div>Echo</div></div>
+          <svg viewBox="0 0 240 100" preserveAspectRatio="none"><path class="route-normal" d="M0 25H240M0 75H240"/><path class="route-cross" d="M0 25C100 25 140 75 240 75M0 75C100 75 140 25 240 25"/></svg>
+          <div class="route-col"><small>Credited to</small><div>Delta</div><div>Echo</div></div>
+        </div>
+      </div>
+      <div class="lab-output" hidden>
+        <div id="labResult" hidden aria-live="polite"></div>
+        <div class="lab-actions">
+          <button id="labFix" class="button primary" disabled>Replay corrected journal</button>
+          <button id="labExport" class="button ghost" disabled>Export evidence</button>
+        </div>
+      </div>
     </div>
-    <div id="labResult" hidden aria-live="polite"></div>
-    <div class="lab-actions"><button id="labFix" class="button primary" disabled>Replay corrected journal</button><button id="labExport" class="button ghost" disabled>Export evidence</button></div>
-    <div class="live-proof"><div><span class="lab-label">Independent on-chain proof</span><h3>Verify the recorded deposits</h3><div id="liveEvidence" role="status">Not verified live yet. The audit above replays recorded data.</div></div><button id="verifyChain" class="button ghost">Verify on Stellar Testnet ↗</button></div>
+    <div class="live-proof">
+      <div><h3>Stellar Testnet verification</h3>
+        <div id="liveEvidence" role="status">Compare the five recorded deposits with the original ledgers on Stellar.</div>
+      </div>
+      <button id="verifyChain" class="button ghost">Verify on Stellar Testnet</button>
+    </div>
   </div>
-  <details class="advanced-tools"><summary>Advanced verification tools <span>Certificate verification · portfolio audit</span></summary>
+  <details class="advanced-tools"><summary>Advanced verification tools <span>Check a certificate or audit several vaults</span></summary>
     <div class="judge-grid">
 
-    <article><h3>Evidence integrity</h3><p>Export after an audit; independently check the report and embedded snapshot digests. Integrity only, not a signed assurance.</p><label class="button ghost">Verify certificate JSON<input hidden type="file" id="verifyCert" accept=".json,application/json"></label><p id="judgeStatus" role="status"></p><p>For private data, keep anonymized exports local.</p></article>
-    <article><h3>Multi-vault portfolio audit</h3><p>Run multiple vault and asset scopes independently; no cross-asset amount totals. Demo: CRED smart vault + XLM exchange wallet.</p><div class="judge-actions"><button class="button primary" id="batchDemo">Run portfolio demo</button><button class="button ghost" id="batchTemplate">Download template</button><label class="button ghost">Upload batch JSON<input hidden type="file" id="batchFile" accept=".json,application/json"></label><button class="button ghost" id="batchExport" disabled>Export report</button></div><div id="batchEvidence" class="judge-result" role="status">Up to 20 non-overlapping scopes.</div></article>
+    <article><h3>Evidence integrity</h3><p>Export after an audit; independently check the report and embedded snapshot digests. Integrity only, not a signed assurance.</p><label class="button ghost">Verify certificate JSON<input class="visually-hidden" type="file" id="verifyCert" accept=".json,application/json"></label><p id="judgeStatus" role="status"></p><p>For private data, keep anonymized exports local.</p></article>
+    <article><h3>Multi-vault portfolio audit</h3><p>Run multiple vault and asset scopes independently; no cross-asset amount totals. Demo: CRED smart vault + XLM exchange wallet.</p><div class="judge-actions"><button class="button primary" id="batchDemo">Run portfolio demo</button><button class="button ghost" id="batchTemplate">Download template</button><label class="button ghost">Upload batch JSON<input class="visually-hidden" type="file" id="batchFile" accept=".json,application/json"></label><button class="button ghost" id="batchExport" disabled>Export report</button></div><div id="batchEvidence" class="judge-result" role="status">Up to 20 non-overlapping scopes.</div></article>
   </div>
 
   </details>
 </section>
 <section class="evidence shell" id="benchmark" aria-labelledby="benchmarkTitle">
   <div class="benchCopy">
-    <p class="kicker">Synthetic benchmark &nbsp;/&nbsp; 50,000 deposit stress test</p>
+    <p class="kicker">Synthetic benchmark &nbsp;/&nbsp; 10,000 deposits</p>
     <h2 id="benchmarkTitle">What balances <em>miss.</em></h2>
-    <p class="lesson">We planted 225 errors in 10,000 simulated deposits. The totals still balanced for all 50 entries involved in equal-amount swaps. CreditDiff flagged every one. At the 50,000-deposit boundary, all 250 planted anomalies were classified correctly with zero false positives in two seeded runs.</p>
-    <a href="https://github.com/hanifhiros/creditdiff/blob/main/docs/BENCHMARK.md">See how the test works &#8599;</a> <a href="https://github.com/hanifhiros/creditdiff/blob/main/docs/STRESS.md">Full 50,000-deposit stress test &#8599;</a>
+    <p class="lesson">Each square represents one of 225 errors planted in a sample journal. Among them, 50 swapped credits passed the totals check. CreditDiff identified all 50.</p>
+    <details class="benchmark-detail">
+      <summary>Compare detection methods</summary>
+      <div class="benchmark-compare">
+        <h3>Equal-amount swaps</h3>
+        <div class="compare-line"><span>Totals show a gap</span><div class="compare-track"><i style="--w:0%"></i></div><b>0/50</b></div>
+        <div class="compare-line"><span>Customer balance shows a gap</span><div class="compare-track"><i style="--w:4%"></i></div><b>2/50</b></div>
+        <div class="compare-line"><span>CreditDiff identifies a mismatch</span><div class="compare-track"><i style="--w:100%"></i></div><b>50/50</b></div>
+        <small>A balance gap can also come from another error on the same account. It cannot identify which deposit went to the wrong owner.</small>
+        <a href="https://github.com/hanifhiros/creditdiff/blob/main/docs/BENCHMARK.md">View methodology &#8599;</a>
+      </div>
+    </details>
   </div>
-  <div class="matrix">
+  <div class="matrix" role="img" aria-label="Each square represents one planted error. All 225 were classified correctly, with zero false positives.">
     <div class="pixels" aria-hidden="true"></div>
-    <div class="meter"><div><strong><span id="matchedCount">225</span><span> / 225</span></strong>Errors classified correctly · 10,000-deposit run</div><div><strong>0</strong>False positives</div></div>
+    <div class="meter" aria-hidden="true">
+      <div><strong><span id="matchedCount">225</span><span> / 225</span></strong>Errors classified correctly</div>
+      <div><strong>0</strong>False positives</div>
+    </div>
   </div>
-  <div class="stress-strip" aria-label="Stress test results at the 50,000 deposit boundary">
-    <div><span class="kicker">Boundary test</span><strong>50,000</strong><span>Deposits per run</span></div>
-    <div><span class="kicker">Seeds 7 &amp; 42</span><strong>250/250</strong><span>Classified correctly per run</span></div>
-    <div><span class="kicker">Both runs</span><strong>0</strong><span>False positives per run</span></div>
+  <div class="stress-results">
+    <div><h3>50,000-deposit stress test</h3><p>Two synthetic runs, using seeds 7 and 42.</p></div>
+    <div><strong>250/250</strong><span>Errors classified per run</span></div>
+    <div><strong>0</strong><span>False positives per run</span></div>
+    <a href="https://github.com/hanifhiros/creditdiff/blob/main/docs/STRESS.md">Reproduce the test &#8599;</a>
   </div>
-<div class="benchmark-compare"><h3>Equal-amount swaps: what existing checks flag</h3>
-<div class="compare-line"><span>Aggregate balance comparison</span><div class="compare-track"><i style="--w:0%"></i></div><b>0/50</b></div>
-<div class="compare-line"><span>Per-customer balance comparison</span><div class="compare-track"><i style="--w:4%"></i></div><b>2/50</b></div>
-<div class="compare-line"><span>CreditDiff</span><div class="compare-track"><i style="--w:100%"></i></div><b>50/50</b></div>
-<small>10,000-deposit synthetic benchmark, 50 equal-amount swap entries. Balance checks only indicate gaps; they do not identify individual wrong-credit events. Synthetic results, not real operator losses.</small></div>
 </section>
 <main class="wrap"><section id="scenarios" aria-label="Demo scenarios">
-    <details class="scenario-details"><summary>Explore all 9 demo scenarios</summary><div class="demo-list" id="demoList"></div></details>
+    <details class="scenario-details"><summary>Explore 9 audit scenarios <span>Try swapped credits, missing events and more</span></summary><div class="demo-list" id="demoList"></div></details>
   </section>
 
   <div id="liveProgress" class="callout neutral" role="status" hidden><span>Connecting to Stellar...</span> <button type="button" id="cancelLive" class="button small ghost">Cancel live read</button></div>
@@ -151,7 +176,7 @@
     <div class="card-head">
       <h2 id="setupTitle">Audit inputs</h2>
       <label class="button ghost small">
-        <input type="file" id="scopeFile" accept=".json,application/json" hidden>
+        <input type="file" id="scopeFile" accept=".json,application/json" class="visually-hidden">
         Load scope.json
       </label>
     </div>
@@ -200,7 +225,7 @@
               <h4>Owner registry</h4>
               <p class="muted">Who each mux id belongs to — exported by the system that issues addresses, not the ledger.</p>
             </div>
-            <label class="button ghost small"><input type="file" accept=".csv,text/csv" hidden>Choose CSV</label>
+            <label class="button ghost small"><input type="file" accept=".csv,text/csv" class="visually-hidden">Choose CSV</label>
           </div>
           <div class="import-body"></div>
         </div>
@@ -210,7 +235,7 @@
               <h4>Credit journal</h4>
               <p class="muted">What the operator booked. Only <code>posted</code> rows count as credits.</p>
             </div>
-            <label class="button ghost small"><input type="file" accept=".csv,text/csv" hidden>Choose CSV</label>
+            <label class="button ghost small"><input type="file" accept=".csv,text/csv" class="visually-hidden">Choose CSV</label>
           </div>
           <div class="import-body"></div>
         </div>
@@ -243,10 +268,12 @@
     </button>
   </div>
   <div id="filmPlayer" class="demo-film-player"></div>
+  <div class="demo-film-foot"><span>Use the player controls for fullscreen.</span><a id="filmExternal" target="_blank" rel="noopener noreferrer" href="https://youtu.be/W7oQy0kzkxo">Open on YouTube &#8599;</a></div>
 </dialog>
 
 <footer class="wrap footer">
-  <p>Registry and journal files are parsed in this tab and never leave it. A live audit reads data from Stellar RPC. CreditDiff cannot move funds or edit your journal.</p>
+  <p>Registry and journal files stay in this tab. Live checks read Stellar RPC. CreditDiff cannot move funds or change your records.</p>
+  <nav aria-label="Footer"><a href="https://github.com/hanifhiros/creditdiff">GitHub &#8599;</a><a href="#top">Back to top &#8593;</a></nav>
 </footer>
 
 <script type="module" src="app.js"></script>

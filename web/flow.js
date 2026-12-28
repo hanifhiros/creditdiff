@@ -8,6 +8,22 @@ const tau = Math.PI * 2, {sin, cos, min, max} = Math;
 let paused = media.matches, target = 1, cross = 1, clock = 0, last = 0, raf = 0;
 let filmMode = false;
 let heroVisible = true, exampleVisible = false, width = 0, height = 0;
+// All positions are in theatre coordinates. Keep scroll sampling and hit testing
+// independent from canvas painting so neither forces a layout after DOM writes.
+const hero=el('top'), theatre=near.parentElement;
+let heroStart=0, heroHeight=1, theatreLeft=0, theatreTop=0;
+let scrollBlend=0, flagX=NaN, flagY=NaN, flagSize=0, flagHovered=false, flagFocused=false;
+let nextFrame=0;
+const damp=(current,goal,rate,dt)=>current+(goal-current)*(1-Math.exp(-rate*dt));
+function measureHero(){
+  const bounds=hero.getBoundingClientRect(), stage=theatre.getBoundingClientRect();
+  heroStart=bounds.top+window.scrollY;heroHeight=Math.max(1,bounds.height);
+  theatreLeft=stage.left;theatreTop=stage.top+window.scrollY;
+}
+function scrollGoal(){
+  const progress=clip((window.scrollY-heroStart)/heroHeight);
+  return progress*progress*(3-2*progress);
+}
 let aimX = .5, aimY = .5, mx = .5, my = .5, influence = 0, hovering = false;
 const clip = x => min(1, max(0,x));
 let seed = 7701;
@@ -77,12 +93,14 @@ function mint(c,x,y,size,angle,tilt,alert=false) {
 function resize(){
   for(const canvas of [near,far,routes]){
     const ratio = min(devicePixelRatio,1.75,2400/max(1,canvas.clientWidth));
-    canvas.width=Math.round(canvas.clientWidth*ratio);
-    canvas.height=Math.round(canvas.clientHeight*ratio);
+    const cw=Math.round(canvas.clientWidth*ratio),ch=Math.round(canvas.clientHeight*ratio);
+    if(canvas.width!==cw||canvas.height!==ch){
+      canvas.width=cw;canvas.height=ch;
+    }
     canvas.getContext('2d').setTransform(ratio,0,0,ratio,0,0);
   }
   width=near.clientWidth;height=near.clientHeight;
-  flag.style.left='';
+  measureHero();scrollBlend=paused?0:scrollGoal();flagX=flagY=NaN;
   if(!filmMode)paint(true);
 }
 // A machined token. Cache the engraved face separately from its projected edge.
@@ -176,10 +194,31 @@ function drawOrbit(){
   const back=far.getContext('2d'), front=near.getContext('2d');
   const w=width,h=height,t=clock,phone=smallScreen.matches;
   if(w<1||h<1)return;
-  const follow=paused?0:clip(-near.getBoundingClientRect().top/h);
+  const follow=paused?0:scrollBlend;
   const r=min(h*(phone ? .252 : .266),w*(phone ? .235 : .202));
-  const cx=w*(phone?.502:.512)+r*(mx-.5)*.14,cy=h*(phone?.447:.46)+r*(.04*sin(t*1.16)+(my-.5)*.1-.36*follow);
-  const axis=(phone?-.33:-.39)+.052*sin(t*.49)+.115*(my-.5)+.17*follow;
+  const cx=w*(phone?.502:.512)+r*(mx-.5)*.14,cy=h*(phone?.447:.46)+r*(.04*sin(t*1.16)+(my-.5)*.1-.21*follow);
+  const axis=(phone?-.33:-.39)+.052*sin(t*.49)+.115*(my-.5)+.09*follow;
+  const sz=max(40,r*.42);
+  // The flagged coin moves on a short, calm arc. When the pointer leaves the
+  // callout, its anchor eases back into motion instead of jumping to the orbit.
+  const ax=cx+r*((phone?-.95:-.86)+.075*sin(t*.72)-.20*follow);
+  const ay=cy+r*((phone?1.22:1.16)+.045*cos(t*.72)-.07*follow);
+  if(!Number.isFinite(flagX)){flagX=ax;flagY=ay;}
+  const hold=(flagHovered||flagFocused)&&Math.abs(follow-scrollGoal())<.012;
+  const dt=paintDelta;
+  if(!hold||paused){flagX=paused?ax:damp(flagX,ax,12,dt);flagY=paused?ay:damp(flagY,ay,12,dt);}
+  const xFlag=flagX,yFlag=flagY;
+  // Keep silver deposits away from the marked coin and its label.
+  const foregroundVisibility=(x,y,size)=>{
+    const distance=Math.hypot(x-xFlag,y-yFlag);
+    const coinClear=clip((distance-(sz+size)*.48)/max(18,r*.22));
+    const labelLeft=xFlag+sz*.60, labelRight=labelLeft+(phone?168:215);
+    const dx=max(labelLeft-x,0,x-labelRight);
+    const dy=max(Math.abs(y-yFlag)-(phone?24:32),0);
+    const labelClear=clip((Math.hypot(dx,dy)-size*.48)/max(12,sz*.45));
+    const alpha=coinClear*labelClear;
+    return alpha*alpha*(3-2*alpha);
+  };
   back.clearRect(0,0,w,h);front.clearRect(0,0,w,h);
   aura(back,cx,cy,r*2.05,'#b1fa3447');aura(back,cx+r*.73,cy-r*.57,r*1.65,'#c4d1ce25');
   for(const [a,b,s] of dust){
@@ -199,9 +238,8 @@ function drawOrbit(){
     for(const side of [0,1]){
       const c=side?back:front;
       c.beginPath();
-      for(let j=0;j<=95;j++){
-        const [x,y]=project(Math.PI*(j/95+side),l,.018*sin(t*.66+l*4));c.lineTo(x,y);
-      }
+      const tilt=axis+l*.18,offset=.018*sin(t*.66+l*4)*r;
+      c.ellipse(cx-offset*sin(tilt),cy+offset*cos(tilt),r*(2.19+l*.84),r*(.73+l*.39),tilt,Math.PI*side,Math.PI*(side+1));
       c.strokeStyle=k===7?'#c3ff5591':k%4===0?'#dde7e039':'#b4f35123';
       c.lineWidth=k===7?1.25:.8;c.stroke();
     }
@@ -229,7 +267,7 @@ function drawOrbit(){
     const push=influence*.72*Math.exp(-(dx*dx+dy*dy)/6600);
     const x=x0+dx*push,y=y0+dy*push,c=z<0?back:front;
     const size=r*.079*p.size*(1+z*.4);
-    c.globalAlpha=.57+.27*z;
+    c.globalAlpha=(.57+.27*z)*(z>0?foregroundVisibility(x,y,size):1);
     if(i%5===0&&size>7)mint(c,x,y,size,p.spin+t*p.speed,a+.3*sin(t+p.spin));
     else disc(c,x,y,min(2.35,size*.22),i%3?'#ceff68':'#eaece7');
   }
@@ -238,27 +276,18 @@ function drawOrbit(){
     const a=[.28,1.83,2.86,3.86,5.12][j]+t*.126;
     const [x,y,z]=project(a,[.06,-.3,-.56,.14,.38][j],.14*cos(t*.54+j));
     const size=r*[.54,.32,.53,.67,.41][j]*(1+z*.24);
-    if(z>0)front.globalAlpha=.14+.86*clip((Math.hypot(x-cx,y-cy)/r-.53)*3);
+    if(z>0)front.globalAlpha=(.14+.86*clip((Math.hypot(x-cx,y-cy)/r-.53)*3))*foregroundVisibility(x,y,size);
     mint(z<0?back:front,x,y,size,.9+sin(.83*t+j*1.4),a-.71);front.globalAlpha=1;
   }
-  medal(back,cx,cy,r*(1-.12*follow),.54+.19*sin(.81*t)+(mx-.5)*.32,-.24+.107*sin(.59*t)+(my-.5)*.16+follow*.61,t);
-  const locked=flag.matches(':hover,:focus-visible')&&!!flag.style.left;
-  const ax=cx+r*((phone ? -.95 : -.86)+.137*sin(t*.74)-.92*follow);
-  const ay=cy+r*((phone ? 1.22 : 1.16)+.066*cos(t*.74)+.41*follow);
-  const x=locked?flag.offsetLeft:ax,y=locked?flag.offsetTop:ay,sz=max(40,r*.42);
-  const bad=target===1;
-  aura(front,x,y,sz*1.48,bad?'#ff4325a6':'#baff367a');
-  mint(front,x,y,sz,.74+.44*sin(t*1.6),-.43+.26*sin(t*1.1),bad);
-  if(follow>.035){
-    const exit=clip((follow-.03)*1.9);
-    front.globalAlpha=exit*.72;
-    front.strokeStyle=bad?'#ff6654':'#baff36';front.lineWidth=1.5;
-    front.beginPath();front.moveTo(x,y+sz*.5);front.bezierCurveTo(x,h*.85,w*.24,h*.68,w*.08,h);front.stroke();front.globalAlpha=1;
-  }
-  if(!locked){
-    flag.style.left=x.toFixed(2)+'px';flag.style.top=y.toFixed(2)+'px';
-    flag.style.setProperty('--ring',sz*1.19+'px');
-  }
+  medal(back,cx,cy,r*(1-.06*follow),.54+.19*sin(.81*t)+(mx-.5)*.32,-.24+.107*sin(.59*t)+(my-.5)*.16+follow*.22,t);
+  const bad=!flag.classList.contains('good');
+  aura(front,xFlag,yFlag,sz*1.48,bad?'#ff4325a6':'#baff367a');
+  mint(front,xFlag,yFlag,sz,.48+.22*sin(t*.85),-.32+.10*sin(t*.72),bad);
+  // Compositor-friendly translation: the canvas coin and callout use exactly
+  // the same subpixel coordinates, with no per-frame left/top layout.
+  flag.style.transform='translate3d('+xFlag.toFixed(2)+'px,'+yFlag.toFixed(2)+'px,0) translate(-50%,-50%)';
+  if(flagSize!==sz){flagSize=sz;flag.style.setProperty('--ring',sz*1.19+'px');}
+
 }
 
 /* The two journal entries stay attached to their source throughout a reroute. */
@@ -380,6 +409,7 @@ function traceBoard(){
     c.globalAlpha=1;
   }
 }
+let paintDelta=1/60;
 function paint(all=false){
   if(all||heroVisible)drawOrbit();
   if(all||exampleVisible)traceBoard();
@@ -387,10 +417,12 @@ function paint(all=false){
 function frame(now){
   raf=0;
   if(filmMode||paused||(!heroVisible&&!exampleVisible)||document.hidden)return;
-  if(now-last<14){raf=requestAnimationFrame(frame);return;}
-  const dt=min((now-last)/1000,.05);last=now;clock+=dt;
-  mx+=(aimX-mx)*dt*5;my+=(aimY-my)*dt*5;
-  influence+=(Number(hovering)-influence)*dt*6;
+  if(now+1<nextFrame){raf=requestAnimationFrame(frame);return;}
+  nextFrame=Math.max(now-16.67,nextFrame+1000/60);
+  const dt=min((now-last)/1000,.05);last=now;clock+=dt;paintDelta=dt;
+  scrollBlend=damp(scrollBlend,scrollGoal(),10,dt);
+  mx=damp(mx,aimX,5,dt);my=damp(my,aimY,5,dt);
+  influence=damp(influence,Number(hovering),6,dt);
   if(exampleVisible&&settled)sequence+=dt;
   if(exampleVisible||!firstVisit)updateTrace(dt);
   paint();raf=requestAnimationFrame(frame);
@@ -403,7 +435,10 @@ function play(){
   if(filmMode)return;
   if(paused)updateTrace(0);
   paint(true);
-  if(!raf&&!paused&&(heroVisible||exampleVisible)&&!document.hidden)raf=requestAnimationFrame(frame);
+  if(paused&&raf){cancelAnimationFrame(raf);raf=0;}
+  if(!raf&&!paused&&(heroVisible||exampleVisible)&&!document.hidden){
+    last=performance.now();nextFrame=last;raf=requestAnimationFrame(frame);
+  }
 }
 // Give the video decoder/compositor the rendering budget while the film is open.
 export function setFilmMode(active){
@@ -411,12 +446,11 @@ export function setFilmMode(active){
   filmMode=active;
   if(active){
     cancelAnimationFrame(raf);raf=0;
-    cancelAnimationFrame(countRaf);countRaf=0;
-    anim=0;
+    syncCount();
   }else{
     last=performance.now();
     play();
-    if(started&&progress<1&&!countRaf)countRaf=requestAnimationFrame(countFrame);
+    syncCount();
   }
 }
 export function choose(correct){
@@ -430,21 +464,28 @@ export function choose(correct){
   el('rowDelta').textContent=el('rowEcho').textContent='—';
   el('outcome').textContent=correct?'Checking corrected entries…':'Tracing swapped entries…';
   el('explanation').textContent='Comparing J004 and J005 with the owner registry.';
+  if(!exampleVisible&&!heroVisible){elapsed=seconds;updateTrace(0);}
   play();
 }
-flag.addEventListener('click',()=>choose(target===0));
+flag.addEventListener('click',()=>choose(flag.classList.contains('good')));
 el('swapped').onclick=()=>choose(false);
 el('corrected').onclick=()=>choose(true);
 el('replay').onclick=()=>choose(target===0);
-toggle.onclick=()=>{paused=!paused;play();};
-media.onchange=()=>{paused=media.matches;play();};
+toggle.onclick=()=>{paused=!paused;play();syncCount();};
+media.onchange=()=>{paused=media.matches;play();syncCount();};
 document.addEventListener('visibilitychange',play);
 
-near.parentElement.addEventListener('pointermove',e=>{
-  const rect=near.getBoundingClientRect();
-  aimX=clip((e.clientX-rect.left)/width);aimY=clip((e.clientY-rect.top)/height);hovering=true;
+theatre.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  aimX=clip((e.clientX-theatreLeft)/width);
+  aimY=clip((e.clientY+window.scrollY-theatreTop)/height);
+  hovering=true;
 });
-near.parentElement.addEventListener('pointerleave',()=>{hovering=false;aimX=aimY=.5;});
+theatre.addEventListener('pointerleave',()=>{hovering=false;aimX=aimY=.5;});
+flag.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')flagHovered=true;});
+flag.addEventListener('pointerleave',()=>{flagHovered=false;});
+flag.addEventListener('focus',()=>{flagFocused=true;});
+flag.addEventListener('blur',()=>{flagFocused=false;});
 new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting;play();}).observe(near);
 new IntersectionObserver(([entry])=>{
   exampleVisible=entry.isIntersecting;
@@ -457,24 +498,33 @@ resize();play();
 // The fixed benchmark is distinct from the result of a user's current audit.
 const board=el('benchmark'),pixels=board.querySelector('.pixels');
 const dots=Array.from({length:225},()=>pixels.appendChild(document.createElement('i')));
-let anim=0,prior=0,started=false,progress=0,countRaf=0;
-function showCount(value){
-  const n=Math.round(value*225);
-  if(n===prior&&el('matchedCount').textContent===String(n))return;
+let anim=0,prior=0,progress=0,countRaf=0,inView=false;
+const count=el('matchedCount');
+function showCount(n){
   for(let i=prior;i<n;i++)dots[i].className='hit';
-  prior=n;el('matchedCount').textContent=String(n);
+  for(let i=n;i<prior;i++)dots[i].className='';
+  prior=n;
+  if(count.textContent!==String(n))count.textContent=String(n);
 }
 function countFrame(now){
   countRaf=0;
-  if(filmMode)return;
-  if(paused||media.matches){progress=1;showCount(1);return;}
   if(!anim)anim=now-progress*2050;
   progress=clip((now-anim)/2050);
-  showCount(progress*progress*(3-2*progress));
+  showCount(Math.round(dots.length*progress*progress*(3-2*progress)));
   if(progress<1)countRaf=requestAnimationFrame(countFrame);
 }
-new IntersectionObserver(([entry],obs)=>{
-  if(!entry.isIntersecting||started)return;
-  started=true;obs.disconnect();if(!filmMode)countRaf=requestAnimationFrame(countFrame);
-},{threshold:.22}).observe(pixels);
-showCount(0);
+function syncCount(){
+  if(countRaf)cancelAnimationFrame(countRaf);
+  countRaf=0; anim=0;
+  if(paused||media.matches){progress=1;showCount(dots.length);return;}
+  if(!inView){progress=0;showCount(0);return;}
+  if(!filmMode&&!document.hidden&&progress<1)countRaf=requestAnimationFrame(countFrame);
+}
+// Start only once enough of the grid is visible. Rearm after a full exit.
+new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)inView=false;
+  else if(entry.intersectionRatio>=.25)inView=true;
+  syncCount();
+},{threshold:[0,.25]}).observe(pixels);
+document.addEventListener('visibilitychange',syncCount);
+syncCount();

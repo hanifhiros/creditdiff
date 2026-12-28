@@ -140,7 +140,7 @@ export function results(r, ctx) {
         <h2>Re-audit after a fix</h2>
         <p class="muted small">Load the corrected journal. It is checked against this exact snapshot — no new chain read — and the changes are listed against audit <span class="mono">${r.run_id}</span>.</p>
         <div class="button-row">
-          <label class="button"><input type="file" id="rerunFile" accept=".csv,text/csv" hidden>Choose corrected journal</label>
+          <label class="button"><input type="file" id="rerunFile" accept=".csv,text/csv" class="visually-hidden">Choose corrected journal</label>
           ${ctx.source === 'demo' && ctx.scenario && r.status !== 'CLEAN' ? html`<button type="button" class="button ghost" data-action="fixed">Use the demo’s corrected journal</button>` : ''}
         </div>
       </div>
