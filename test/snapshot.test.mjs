@@ -36,7 +36,11 @@ test('synthetic benchmark verifies exact labels in addition to detection', async
   const r = await runBenchmark({ deposits: 1000, seed: 42 });
   assert.equal(r.correctlyClassified, 225);
   assert.equal(r.falsePositives, 0);
-  await assert.rejects(runBenchmark({ deposits: 50000 }), /deposit count/);
+  const boundary = await runBenchmark({ deposits: 50000, seed: 7 });
+  assert.equal(boundary.correctlyClassified, 250);
+  assert.equal(boundary.falsePositives, 0);
+  assert.equal(boundary.status, 'ISSUES');
+  await assert.rejects(runBenchmark({ deposits: 50001 }), /deposit count/);
 });
 
 test('replay rejects a changed saved snapshot even if its structure is valid', async () => {

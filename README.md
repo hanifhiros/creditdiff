@@ -18,7 +18,7 @@ Built for **Stellar Hacks: Full Orbit** · v2.3 · Stellar Testnet prototype
 - **Live Testnet verification:** reread the recorded CRED ledger window, compare canonical deposit SHA-256 digests. A missing or expired RPC range is INCOMPLETE, never verified.
 - **Evidence certificate:** downloadable JSON binds the report and embedded snapshot with SHA-256. Upload it to check integrity. It is neither a signature nor independent attestation of the operator's books.
 - **Portfolio:** audit up to 20 non-overlapping scopes, including CRED vault and XLM exchange wallet. Reports remain asset-specific; no sums of unlike assets. Any failed scope blocks an aggregate CLEAN result.
-- **Stress tests:** [measured 10k–49,975 synthetic deposits](docs/STRESS.md); [exchange integration](docs/INTEGRATION.md); [market evidence](docs/MARKET.md).
+- **Stress tests:** [measured 10k–50,000 synthetic deposits](docs/STRESS.md); [exchange integration](docs/INTEGRATION.md); [market evidence](docs/MARKET.md).
 
 ## Try CreditDiff in 60 seconds
 

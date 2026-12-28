@@ -44,7 +44,7 @@ export const FAULTS = {
 };
 
 export async function runBenchmark({ deposits: n = 10_000, seed = 42, perKind = 25 } = {}) {
-  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(perKind) || perKind < 1 || n < 20 * perKind || n + perKind > 50_000) throw new Error('Choose a deposit count from 20 × faults per kind to 50,000 minus faults per kind (49,975 by default).');
+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(perKind) || perKind < 1 || n < 20 * perKind || n > 50_000) throw new Error('Choose a deposit count from 20 × faults per kind to 50,000.');
   if (!Number.isSafeInteger(seed)) throw new Error('Seed must be a whole number.');
   const random = prng(seed);
   const demo = JSON.parse(readFileSync(new URL('../fixtures/demo_scope.json', import.meta.url), 'utf8'));
@@ -114,6 +114,15 @@ export async function runBenchmark({ deposits: n = 10_000, seed = 42, perKind = 
     rows.push({ row_id: `JO${k}`, event_ref: ref, customer_ref: customer(k), asset_id: scope.sac, amount_raw: String(amount) });
     moved.orphan += amount;
     truth.set(ref, 'orphan');
+  }
+  // Keep the journal within its 50,000-row import limit at the maximum
+  // deposit count by planting additional missing credits on unused deposits.
+  const extraMissing = Math.max(0, n + perKind - 50_000);
+  for (let k = 0; k < extraMissing; k++) {
+    const i = take();
+    moved.missing -= BigInt(rows[i].amount_raw);
+    rows[i] = null;
+    truth.set(deposits[i].event_id, 'missing');
   }
   const journal = [['row_id', 'event_ref', 'customer_ref', 'asset_id', 'amount_raw', 'booked_at', 'status'],
     ...rows.filter(Boolean).map((r) => [r.row_id, r.event_ref, r.customer_ref, r.asset_id, r.amount_raw, base.closed_at, 'posted'])];
