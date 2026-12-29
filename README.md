@@ -6,13 +6,13 @@ A read-only deposit attribution audit for Stellar. CreditDiff catches miscredite
 
 Built for **Stellar Hacks: Full Orbit** · v2.4 · Stellar Testnet prototype
 
-[Offline interactive demo](dist/CreditDiff_Neon_Studio.html) · [77-second animated demo (YouTube)](https://youtu.be/W7oQy0kzkxo) · [Testnet evidence](docs/TESTNET_EVIDENCE.md) · [Benchmark](docs/BENCHMARK.md)
+[Live interactive demo](https://creditdiff.hackathon-62b.workers.dev/) · [77-second animated demo (YouTube)](https://youtu.be/W7oQy0kzkxo) · [Testnet evidence](docs/TESTNET_EVIDENCE.md) · [Benchmark](docs/BENCHMARK.md)
 
-![CreditDiff Neon Studio landing page on desktop and mobile, with interactive orbit and wrong-owner alert](docs/neon-landing.jpg)
+![CreditDiff landing page with interactive orbit, wrong-owner alert and sample audit button](docs/neon-landing.jpg)
 
 ## Interactive Audit Lab (v2.4)
 
-[Open the lab](https://creditdiff.hackathon-62b.workers.dev/#judge) after deploying this revision; the offline build is authoritative.
+[Open the lab](https://creditdiff.hackathon-62b.workers.dev/#judge).
 
 - Select an equal-amount swap, duplicate, missing credit, incorrect amount, incorrect asset, stale owner or clean journal. The real audit engine processes a deterministic synthetic journal against five recorded Stellar Testnet deposits.
 - Inspect the underlying event, compare expected and credited owner, replay the corrected sample, and export integrity-only evidence. No real ledger or funds are changed.
@@ -25,12 +25,12 @@ Built for **Stellar Hacks: Full Orbit** · v2.4 · Stellar Testnet prototype
 
 | Option | Instructions |
 | --- | --- |
-| **Offline demo (recommended)** | Open [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) on GitHub, download the raw file, then open it in a modern browser. The animated UI and demo fixtures are embedded; no installation, wallet or connection is required for the audit. Local HTML plays the companion MP4 from the Video folder on demand, or prompts you to choose the file if it is missing. No MP4 is bundled in the repository. |
+| **Live demo (recommended)** | [Open CreditDiff](https://creditdiff.hackathon-62b.workers.dev/) — run a sample audit, inspect evidence, and watch the embedded demo. No login or wallet required. |
 | **Watch the final demo film** | [CreditDiff Demo on YouTube](https://youtu.be/W7oQy0kzkxo) - 77 seconds, animated story and English captions (4K UHD, 60 fps source). On the hosted page, **Watch demo** opens an in-page player with fullscreen controls; the video loads only on click. |
-| **Hosted demo** | [creditdiff.hackathon-62b.workers.dev](https://creditdiff.hackathon-62b.workers.dev) — configured Cloudflare Workers URL. Verify that it serves this revision before submission; the GitHub/offline build is the reference release. |
+| **Offline demo (fallback)** | Download the raw [CreditDiff_Neon_Studio.html](dist/CreditDiff_Neon_Studio.html) and open it in a modern browser. The audit works without a wallet or connection. A companion MP4 is optional; use the visible **Open on YouTube** link if no local video is available. |
 | **Run from source** | Node.js 20+; run `npm ci` and `npm run demo`, then open [localhost:8000](http://localhost:8000). |
 
-1. Click **Explore the audit**. The lab runs the equal-amount swap and shows two wrong-customer findings despite balanced totals.
+1. Click **Run sample audit**. The lab runs the equal-amount swap and shows two wrong-customer findings despite balanced totals.
 2. Expand either finding to inspect the historical owner, credited customer, journal row and Stellar transaction.
 3. Click **Replay corrected journal**. The same recorded snapshot is audited against the corrected synthetic journal: expect CLEAN, 5/5 matches.
 4. Pick another fault, or independently click **Verify on Stellar Testnet**. Advanced tools contain portfolio audit and certificate verification.
@@ -64,6 +64,16 @@ CreditDiff identifies the individual errors and lets the operator verify a corre
 
 Read [real Testnet transaction references and captures](docs/TESTNET_EVIDENCE.md), including five CRED vault deposits and five XLM hot-wallet payments. Registries and journals used for the demo are synthetic.
 
+### Deployed Testnet contract IDs
+
+| Contract | ID (StellarExpert explorer) |
+| --- | --- |
+| Soroban vault | [`CCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG7UIP`](https://stellar.expert/explorer/testnet/contract/CCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG7UIP) |
+| CRED Stellar Asset Contract | [`CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2`](https://stellar.expert/explorer/testnet/contract/CDFDXULDZDUNRFBANUKKBDJG6TKU6XAY6VUWVXEXCWIFNTSGYM4DMRN2) |
+| Native XLM asset contract (classic hot-wallet example) | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
+
+**Live verification availability:** the recorded vault deposits were made on 25 December 2026. The public RPC retains roughly seven days of events ([Stellar RPC documentation](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getEvents)). Expect the fixed ledger window to fall outside retention around **1 January 2027 at 17:00 WIB (10:00 UTC)**, depending on ledger cadence and RPC configuration. If **Verify on Stellar Testnet** returns INCOMPLETE, the audit still works against the recorded snapshot, with original transaction references in [Testnet evidence](docs/TESTNET_EVIDENCE.md) and on the [vault explorer](https://stellar.expert/explorer/testnet/contract/CCPX2IDAULKB3FL63NFNP4A3HHTBEX72OAYQSNSRHOTGK7NTBEYG7UIP). Recorded replay is not live proof.
+
 ## How CreditDiff works
 
 ```text
@@ -89,7 +99,7 @@ Credit journal CSV   → posted credits        ┘                           │
 | Planted faults, correctly classified | **225 / 225** |
 | False positives on this benchmark | **0** |
 | Equal-amount swap entries missed by customer-balance comparison | 48 / 50 |
-| Local Node.js unit/rule tests | **56 / 56 passed** |
+| Local Node.js unit/rule tests | **59 / 59 passed** |
 
 The [benchmark methodology and complete results](docs/BENCHMARK.md) explain each fault and the baseline comparisons. Every swap passes the totals check; per-customer comparison can miss same-amount swaps. These results measure performance on known synthetic faults, not production loss rates or an operator pilot.
 
@@ -116,7 +126,7 @@ npm run build
 | Simulated RPC outage | `INCOMPLETE` — no sign-off on the unread ledger range |
 | Correct journal | `CLEAN` |
 
-## Developer quick start
+## How to run
 
 Prerequisites: Node.js 20 or newer. The recorded demo does not require a wallet, credentials or an RPC connection.
 
@@ -222,7 +232,7 @@ contracts/    the test vault (Soroban, Rust): receives W… deposits, only its o
 scripts/      build, seed-testnet.mjs (creates the testnet evidence), benchmark.mjs
 fixtures/     testnet capture and ids, demo scopes, synthetic registries and journals (make_fixtures.mjs)
 test/         node:test suites, including the spec's CD01–CD10 cases
-docs/         testnet evidence, benchmark, market notes and interview kit, the original design spec
+docs/         testnet evidence, benchmark, market notes and interview kit
 ```
 
 The reader freezes the window `[ledger_start, ledger_end]` once: it checks the RPC's network
@@ -235,31 +245,28 @@ event that cannot be decoded makes the read incomplete.
 
 Potential users are deposit operations, reconciliation and integration teams at exchanges, custodial wallets and Stellar payment platforms. [Market notes](docs/MARKET.md), [interview kit](docs/interviews/README.md) and [pilot plan](docs/pilot/README.md) distinguish measured results from business hypotheses.
 
-Built during Stellar Hacks: Full Orbit (December 2026) from the [original design specification](docs/design/spec.md). Current limitations:
+Built during Stellar Hacks: Full Orbit (December 2026). Current limitations:
 
 - **Synthetic books.** Registries and journals are fabricated test data; no operator data has been
-  audited yet, and the user interviews and pilot in the spec (A12) have not happened. The plan and
+  audited yet, and user interviews and the pilot have not happened. The plan and
   interview kit are in [docs/MARKET.md](docs/MARKET.md).
-- **One deposit address and one asset per run.** Multi-address audits and partner-specific column adapters
-  are not implemented; journals must use the documented columns.
+- **One deposit address and one asset per scope.** A portfolio can audit up to 20 independent scopes; partner-specific adapters are not implemented, and journals must use the documented columns.
 - **Numeric ids only.** Memo IDs, M… and W… ids are supported; deposits identified by a text or hash memo
   are reported as needing manual attribution.
-- **Main-thread engine.** The spec suggests a Web Worker; a full audit at the 50,000-row cap takes about
-  a second, so it stays on the main thread. Live reads can be cancelled.
+- **Main-thread engine.** The browser audit runs on the main thread; large files may temporarily block the interface. Live reads can be cancelled.
 - **RPC retention.** Testnet RPC keeps about seven days; older windows need the recorded snapshot, an
   archive RPC (`--rpc`), or fresh evidence from `npm run seed:testnet`.
 - **Mainnet** is supported by the reader (default RPC `https://mainnet.sorobanrpc.com`) but has only
   been exercised on testnet.
 
-## Project evidence and submission
+## Project evidence
 
 - [Source repository](https://github.com/hanifhiros/creditdiff)
-- [Reproduction and submission checklist](docs/SUBMISSION.md)
 - [Testnet evidence and captured events](docs/TESTNET_EVIDENCE.md)
 - [Benchmark code and results](docs/BENCHMARK.md)
 - [Market research and validation plan](docs/MARKET.md)
 
-Source code and offline demo are available in this repository. The configured hosted endpoint and judge access must be verified before submission. Do not present synthetic journal data or the benchmark as evidence of a real-world deployment or a market-validated product.
+The Testnet events are real; the demo registry, journal and benchmark are synthetic. CreditDiff is a Testnet prototype, not a production deployment or market-validated product.
 
 ## License
 

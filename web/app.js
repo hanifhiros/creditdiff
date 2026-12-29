@@ -78,8 +78,6 @@ watchFilm.addEventListener('click', () => {
   demoFilm.showModal();
   setFilmMode(true);
   document.body.classList.add('film-open');
-  filmExternal.hidden = location.protocol === 'file:';
-  filmExternal.parentElement.hidden = filmExternal.hidden;
   if (location.protocol === 'file:') {
     // HTML/*.html and the repository's dist/index.html share the same build.
     const prefix = /\/dist\/[^/]+$/i.test(location.pathname) ? '../../../Video/' : '../Video/';

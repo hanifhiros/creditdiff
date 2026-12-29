@@ -49,9 +49,9 @@ reconciliation team, and new Soroban vault platforms that want an independent ch
 | Alternative | Limitation CreditDiff addresses |
 | --- | --- |
 | Spreadsheet: export payments from an explorer, VLOOKUP against the journal | manual, by total or by customer; equal swaps and recycled ids slip through; no record of what was compared |
-| The operator's own indexer | it is the component that made the booking: checking it against itself is circular (spec A5) |
+| The operator's own indexer | it is the component that made the booking: checking it against itself is circular |
 | Block explorers (StellarExpert, etc.) | one transaction at a time; no notion of the operator's registry or journal |
-| MuxPort and similar projects (see the [design spec](design/spec.md), section 04) | recompute the operator's journal from events; CreditDiff instead checks an *independent* registry, with history, against whatever journal the operator already has, and works without installing anything in the vault |
+| MuxPort and similar projects | recompute the operator's journal from events; CreditDiff instead checks an *independent* registry, with history, against whatever journal the operator already has, and works without installing anything in the vault |
 
 ## Why the timing works
 
@@ -67,7 +67,7 @@ reconciliation team, and new Soroban vault platforms that want an independent ch
 2. **Paid:** scheduled audits with alerting, journal adapters for specific back-office exports, multi-address and
    multi-asset runs, and an attestation report (signed digest of the inputs and findings) for auditors.
 
-## Pilot plan (from the spec, A12)
+## Pilot plan
 
 | Step | Activity | Signal to continue |
 | --- | --- | --- |
